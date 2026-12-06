@@ -2,17 +2,45 @@
 
 *6 dicembre 2026. Da fare in quest'ordine: ogni passo serve a quello dopo.*
 
+## La struttura: agenzia + un portfolio per cliente
+
+```
+Il tuo profilo Facebook personale (vero)
+ └─ amministra ↓
+PORTFOLIO AGENZIA  ← colleghi e collaboratori
+ ├── partner di → Portfolio SEPROC  (pagina, Instagram, account pubblicitario, pixel)
+ ├── partner di → Portfolio Cliente 2
+ └── partner di → Portfolio Cliente 3
+```
+
+- **Un solo profilo vero**, il tuo. Niente profili finti o "aziendali": Meta li disattiva e con loro perdi l'accesso a tutti i clienti.
+- **Il portfolio dell'agenzia** gestisce le campagne per tutti.
+- **Ogni cliente ha il suo portfolio**, è suo e paga Meta con la sua carta. Dà accesso all'agenzia come **partner**.
+
 ## Prima di iniziare: 3 cose importanti
 
-1. **Niente credenziali condivise, se si può evitare.** Meta controlla gli accessi: se il profilo del tuo capo entra da un computer e da una città nuovi, può chiedere verifiche o bloccare l'account, e un profilo bloccato si porta dietro portfolio e account pubblicitario. È anche contro le regole di Meta. Meglio così: **il tuo capo crea il portfolio (5 minuti) e ti aggiunge come amministratore con il tuo profilo Facebook**. Da lì fai tutto tu col tuo accesso.
-2. **Il portfolio è di SEPROC.** Nome, email e dati devono essere di SEPROC, anche se lo crea il tuo capo.
+1. **Niente credenziali condivise.** Ognuno entra con il proprio profilo. Se un profilo entra da un computer e da una città nuovi, Meta può chiedere verifiche o bloccarlo, e un profilo bloccato si porta dietro portfolio e account pubblicitari.
+2. **Il portfolio SEPROC è di SEPROC.** Nome, email e dati sono di SEPROC.
 3. **Controlla se esiste già una pagina SEPROC su Facebook** (cerca "SEPROC" e "seproc roma"). Se c'è, si aggiunge al portfolio invece di crearne una nuova: due pagine con lo stesso nome confondono i clienti e Meta.
 
 ---
 
-## Passo 1 – Creare il portfolio aziendale
+## Passo 0 – Il tuo profilo e il portfolio dell'agenzia
 
-*Lo fa il tuo capo, con il suo profilo Facebook.*
+*Lo fai tu, con il tuo profilo.*
+
+1. **Profilo:** foto vera, nome vero, **autenticazione a due fattori** attiva (Impostazioni → Centro gestione account → Password e sicurezza). Un profilo nuovo di zecca è guardato con più sospetto: usalo normalmente per qualche giorno (post, like, amici) prima di spendere in pubblicità.
+2. Vai su **business.facebook.com** → **Crea un portfolio aziendale**.
+   - Nome del portfolio: il nome della tua attività o agenzia
+   - Nome, cognome ed email: i tuoi (email di lavoro)
+3. Conferma l'email.
+4. Compila **Informazioni sul portfolio** (indirizzo, partita IVA o codice fiscale, sito se c'è). Serve per la **verifica dell'azienda**, che più avanti sblocca limiti più alti.
+5. Segna l'**ID del portfolio** (Impostazioni → Informazioni sul portfolio): è il numero che SEPROC userà per darti accesso.
+6. Se il tuo capo lavora con te: Impostazioni → **Persone** → Aggiungi → la sua email.
+
+## Passo 1 – Creare il portfolio SEPROC
+
+*Lo fa SEPROC (o chi la rappresenta) con il proprio profilo Facebook. In alternativa lo crei tu dal tuo profilo e aggiungi subito Leonardo o Lorenzo come amministratori: un portfolio deve sempre avere almeno un amministratore di SEPROC.*
 
 1. Vai su **business.facebook.com** → **Crea un portfolio aziendale** (a volte si chiama ancora "Crea account").
 2. Compila:
@@ -20,10 +48,11 @@
    - Nome e cognome: quelli di chi lo crea
    - Email aziendale: **seprocroma@gmail.com** (quella sul sito), oppure un'altra email di SEPROC
 3. Conferma l'email che arriva.
-4. **Aggiungi te stesso:** Impostazioni → **Persone** → **Aggiungi** → la tua email → accesso **Controllo completo**.
-5. Accetti l'invito dalla tua email: da qui in poi lavori col tuo profilo.
+4. **Dai accesso all'agenzia:** Impostazioni → **Partner** → **Aggiungi** → *Concedi a un partner l'accesso ai tuoi asset* → ID del portfolio dell'agenzia (passo 0).
+5. Assegna al partner, man mano che esistono: **pagina** e **Instagram** (oggi), **account pubblicitario** e **dataset/pixel** (domani), con **controllo completo**.
+6. Tu, dal portfolio dell'agenzia, assegni quei beni a te stesso: Impostazioni → Persone → il tuo nome → Assegna asset.
 
-**Sicurezza:** Meta chiede l'**autenticazione a due fattori** a chi gestisce il portfolio. Attivala sul tuo profilo prima di accettare l'invito.
+**Sicurezza:** Meta chiede l'**autenticazione a due fattori** a chi gestisce un portfolio. Attivatela su tutti i profili coinvolti.
 
 ## Passo 2 – Creare la pagina Facebook
 
@@ -84,7 +113,8 @@ Va collegato il 333 alla pagina **dall'app WhatsApp Business** (pagina Facebook 
 
 ## Cosa mi serve a fine giornata
 
-- [ ] Portfolio creato e tu dentro come amministratore
+- [ ] ID del portfolio dell'agenzia
+- [ ] Portfolio SEPROC creato e agenzia aggiunta come partner
 - [ ] Link della pagina Facebook
 - [ ] Nome dell'account Instagram (e conferma che è collegato)
 - [ ] Logo SEPROC in buona qualità, se ce l'avete (per pagina e profilo)
