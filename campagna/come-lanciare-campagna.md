@@ -18,10 +18,10 @@
 ## Parte 1 – Cosa manca prima di poter fare pubblicità
 
 ### 1. Confermare l'email del portfolio
-- [ ] Nel portfolio Still Humans l'email risulta "in attesa di conferma": apri la mail di Meta e conferma. **(Tu)**
+- [x] Nel portfolio Still Humans l'email risultava "in attesa di conferma": apri la mail di Meta e conferma. **(Tu)**
 
 ### 2. Mettere la pagina nel portfolio
-- [ ] Portfolio → Impostazioni → Account → **Pagine** → Aggiungi → *Aggiungi una pagina esistente* → Seproc Impianti e Manutenzioni. **(Io, dopo il tuo ok)**
+- [x] Portfolio → Impostazioni → Account → **Pagine** → Aggiungi → *Aggiungi una pagina esistente* → Seproc Impianti e Manutenzioni. **(Io, dopo il tuo ok)**
 
 ### 3. Creare l'account pubblicitario
 - [ ] Impostazioni → Account → **Account pubblicitari** → Aggiungi → *Crea un nuovo account pubblicitario*. **(Io, dopo il tuo ok)**
