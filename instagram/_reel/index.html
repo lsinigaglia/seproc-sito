@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Reel SEPROC – Il Fai-da-te</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #111; color: #ddd; font: 13px sans-serif; }
+  #gl { position: absolute; left: -9999px; top: 0; }
+  #out { display: block; height: 92vh; margin: 8px auto; image-rendering: pixelated; background: #000; }
+  #barra { text-align: center; }
+  #barra button, #barra input { font: inherit; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="barra">
+  <button id="play">▶ Anteprima</button>
+  <input id="tempo" type="range" min="0" max="64" step="0.1" value="0" style="width:50%">
+  <span id="t">0.0 s</span>
+  <button id="esporta">Esporta MP4</button>
+  <span id="stato"></span>
+</div>
+<canvas id="gl"></canvas>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">const ep = new URLSearchParams(location.search).get("ep"); import(ep ? `./reel-${ep}.js` : "./reel.js");</script>
+</body>
+</html>

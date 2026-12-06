@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>La Stanza dei Guasti</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #07080A; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #gioco { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 100%; aspect-ratio: 9 / 16; max-width: 100%; background: #000; overflow: hidden; container-type: size; font-family: "Press Start 2P", monospace; color: #fff; }
+  @media (max-aspect-ratio: 9/16) { #gioco { width: 100%; height: auto; } }
+  #gl, #hud { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #hud { pointer-events: none; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+  .schermo { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 3cqh; }
+  .schermo.on { display: flex; }
+  #titolo { background: rgba(0,0,0,.5); }
+  #titolo h1 { margin: 0; font-size: 7.2cqw; line-height: 1.35; color: #D9BF87; font-weight: 400; text-shadow: .7cqw .7cqw 0 rgba(0,0,0,.7); }
+  .mappa { background: rgba(68,81,63,.92); padding: 2cqw 4cqw; font-size: 3cqw; }
+  .lampeggia { animation: lamp 1s steps(1) infinite; font-size: 3.2cqw; }
+  @keyframes lamp { 50% { opacity: 0; } }
+  .piccolo { font-size: 2cqw; color: #aaa; line-height: 1.6; }
+  #scelta { background: rgba(0,0,0,.72); gap: 2.4cqh; }
+  #scelta h2 { margin: 0; font-size: 5cqw; font-weight: 400; line-height: 1.4; }
+  .carte { display: flex; gap: 4cqw; }
+  .carta { width: 18cqw; height: 18cqw; background: rgba(30,30,30,.85); border: .6cqw solid #555; display: flex; align-items: center; justify-content: center; font-size: 6cqw; color: #666; padding: 0; }
+  .carta.sel { background: rgba(68,81,63,.95); border-color: #FFE27A; }
+  .carta canvas { width: 70%; image-rendering: pixelated; }
+  .carta.trema { animation: trema .3s; }
+  @keyframes trema { 25% { transform: translateX(-1cqw); } 75% { transform: translateX(1cqw); } }
+  .nome { color: #FFE27A; font-size: 3.6cqw; }
+  .stat { display: grid; grid-template-columns: 30cqw 50cqw; gap: 1.6cqw 2cqw; align-items: center; font-size: 2.3cqw; text-align: left; }
+  .barre { display: flex; gap: .8cqw; } .barre i { display: block; width: 4cqw; height: 3cqw; background: #333; } .barre i.v { background: #5BD08B; } .barre i.r { background: #E8352A; }
+  .attrezzo { font-size: 2.3cqw; color: #D9BF87; }
+  .grosso { background: #44513F; border: .6cqw solid #FFE27A; font-size: 3.4cqw; padding: 2.6cqw 6cqw; }
+  .grosso:active { transform: translateY(.3cqw); }
+  #pannello { position: absolute; left: 6cqw; right: 6cqw; bottom: calc(4cqh + 15cqw); display: flex; flex-direction: column; gap: 1.6cqw; }
+  #pannello .dove { font-size: 2.4cqw; color: #D9BF87; text-align: center; text-shadow: .3cqw .3cqw 0 #000; }
+  #pannello .riga { display: flex; flex-wrap: wrap; gap: 1.6cqw; justify-content: center; }
+  .az { background: rgba(15,18,14,.88); border: .5cqw solid #A98545; font-size: 2.5cqw; line-height: 1.5; padding: 2cqw 2.2cqw; text-align: left; flex: 1 1 40%; }
+  .riga.chip .az { flex: 1 1 0; text-align: center; padding: 2.4cqw 1cqw; }
+  .az:active { background: rgba(68,81,63,.95); }
+  .az[disabled] { opacity: .45; }
+  .az.indietro { border-color: #666; color: #ccc; flex-basis: 100%; text-align: center; padding: 1.6cqw; }
+  #barra { position: absolute; left: 0; right: 0; bottom: 4cqh; display: flex; justify-content: center; gap: 1cqw; }
+  .slot { width: 11cqw; height: 11cqw; background: rgba(25,25,25,.78); border: .5cqw solid #6a6a6a; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .slot img { width: 66%; image-rendering: pixelated; }
+  .slot.sel { border-color: #fff; border-width: .8cqw; }
+  .slot.chiama { animation: chiama .5s steps(1) infinite; }
+  @keyframes chiama { 50% { border-color: #5BD08B; background: rgba(68,81,63,.95); } }
+  #suono { position: absolute; left: 4cqw; bottom: calc(4cqh + 1cqw); width: 9cqw; height: 9cqw; background: rgba(25,25,25,.7); border: .4cqw solid #6a6a6a; font-size: 4cqw; padding: 0; display: none; }
+  #fine { background: rgba(0,0,0,.35); }
+  #fine h2 { margin: 0; color: #E8352A; font-size: 9cqw; font-weight: 400; text-shadow: .8cqw .8cqw 0 rgba(0,0,0,.7); }
+  #fine p { margin: 0; font-size: 2.8cqw; }
+  .menu { display: flex; flex-direction: column; gap: 2.4cqw; width: 70cqw; }
+  .menu button { background: rgba(40,40,40,.92); border: .6cqw solid #666; color: #bbb; font-size: 3.2cqw; padding: 3cqw; }
+  .menu button.buona { background: #44513F; border-color: #FFE27A; color: #fff; }
+  #vinto { background: #EDF0EA; color: #2A3328; font-family: Archivo, sans-serif; gap: 2.2cqh; }
+  #vinto .logo { font-weight: 800; font-stretch: expanded; font-size: 11cqw; color: #44513F; }
+  #vinto .sotto { font: 700 2.6cqw Lato, sans-serif; letter-spacing: .1em; color: #44513F; }
+  #vinto .riga-oro { width: 40cqw; height: .6cqw; background: #A98545; }
+  #vinto .frase { font-weight: 800; font-stretch: expanded; font-size: 6.4cqw; line-height: 1.15; }
+  #vinto .frase b { color: #C33222; display: block; }
+  #vinto a.tel { display: inline-block; background: #C33222; color: #fff; text-decoration: none; font-weight: 800; font-stretch: expanded; font-size: 6cqw; padding: 3.4cqw 7cqw; border-radius: 10cqw; animation: pulsa 1.2s ease-in-out infinite; }
+  @keyframes pulsa { 50% { transform: scale(1.04); } }
+  #vinto a.sito { color: #2A3328; font-weight: 700; font-stretch: expanded; font-size: 3.6cqw; }
+  #vinto button { background: none; border: .5cqw solid #2A3328; color: #2A3328; font-family: "Press Start 2P", monospace; font-size: 2.6cqw; padding: 2.4cqw 4cqw; }
+  #vinto .piccolo { color: #555; font-family: Lato, sans-serif; font-size: 2.6cqw; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="gioco">
+  <canvas id="gl"></canvas>
+  <canvas id="hud" width="1080" height="1920"></canvas>
+  <div id="pannello"></div>
+  <div id="barra"></div>
+  <button id="suono" aria-label="Audio">🔊</button>
+  <div id="titolo" class="schermo on">
+    <h1>LA STANZA<br>DEI GUASTI</h1>
+    <div class="mappa">MAPPA: LA CALDAIA</div>
+    <div class="lampeggia">TOCCA PER INIZIARE</div>
+    <div class="piccolo">Demo giocabile · con audio</div>
+  </div>
+  <div id="scelta" class="schermo">
+    <h2>SCEGLI IL<br>PERSONAGGIO</h2>
+    <div class="carte"><button class="carta sel" id="cartaFdt"></button><button class="carta bloccata">?</button><button class="carta bloccata">?</button></div>
+    <div class="nome">&lt; IL FAI-DA-TE &gt;</div>
+    <div class="stat">
+      <span>CORAGGIO</span><span class="barre" data-v="10" data-c="v"></span>
+      <span>ESPERIENZA</span><span class="barre" data-v="1" data-c="r"></span>
+      <span>PAZIENZA</span><span class="barre" data-v="2" data-c="r"></span>
+    </div>
+    <div class="attrezzo">ATTREZZO: NASTRO ADESIVO</div>
+    <button class="grosso" id="gioca">GIOCA</button>
+  </div>
+  <div id="fine" class="schermo">
+    <h2>GAME OVER</h2>
+    <p>Hai finito le vite.</p>
+    <div class="menu"><button id="riprova">Riprova da solo</button><button id="chiamaFine" class="buona">&gt; Chiama SEPROC</button></div>
+  </div>
+  <div id="vinto" class="schermo">
+    <div class="logo">SEPROC</div>
+    <div class="sotto">IMPIANTI E MANUTENZIONI · ROMA</div>
+    <div class="riga-oro"></div>
+    <div class="frase">Il fai-da-te<br>ha perso.<b>Chiama chi vince.</b></div>
+    <a class="tel" href="tel:+393337599212">333 759 9212</a>
+    <a class="sito" href="https://www.seproctermica.it" target="_blank" rel="noopener">seproctermica.it</a>
+    <button id="rigioca">RIGIOCA</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1080, H = 1920, LW = 360, LH = 640;
+const C = { salvia: 0x44513F, bosco: 0x2A3328, ottone: 0xA98545, ottoneChiaro: 0xD9BF87, rosso: 0xC33222, acqua: 0x7CC0EC };
+const CSS = { carta: '#EDF0EA', salvia: '#44513F', bosco: '#2A3328', ottone: '#A98545', rosso: '#C33222' };
+
+/* ---------- utilità ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const liscia = x => x * x * (3 - 2 * x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const fra = (t, a, b) => t >= a && t < b;
+function rng(seme) { return () => { seme |= 0; seme = seme + 0x6D2B79F5 | 0; let x = Math.imul(seme ^ seme >>> 15, 1 | seme); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(41); const CASO = Array.from({ length: 4096 }, () => R());
+const caso = i => CASO[((i % 4096) + 4096) % 4096];
+const impulso = (t, t0, d) => t >= t0 && t < t0 + d ? 1 - (t - t0) / d : 0;
+
+
+/* ---------- texture a pixel ---------- */
+function pix(w, h, disegna, rip) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
+  if (rip) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rip); }
+  return t;
+}
+function rumore(x, w, h, base, v, seme) { const r = rng(seme); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const k = (r() - .5) * v; x.fillStyle = `rgb(${base[0] + k},${base[1] + k},${base[2] + k})`; x.fillRect(i, j, 1, 1); } }
+const TEX = {
+  piastrelle: pix(16, 16, x => { rumore(x, 16, 16, [176, 168, 150], 12, 1); x.fillStyle = 'rgba(70,60,45,.45)'; x.fillRect(0, 0, 16, 1); x.fillRect(0, 0, 1, 16); x.fillRect(0, 8, 16, 1); x.fillRect(8, 0, 1, 16); x.fillStyle = 'rgba(120,60,40,.25)'; x.fillRect(1, 1, 7, 7); x.fillRect(9, 9, 7, 7); }),
+  muro: pix(16, 16, x => { rumore(x, 16, 16, [190, 200, 192], 10, 2); x.fillStyle = 'rgba(68,81,63,.1)'; for (let i = 0; i < 16; i += 4) x.fillRect(i, 0, 1, 16); }),
+  soffitto: pix(16, 16, x => rumore(x, 16, 16, [222, 220, 212], 8, 4), [6, 6]),
+  notte: pix(16, 16, x => { for (let j = 0; j < 16; j++) { x.fillStyle = `rgb(${18 + j * 2},${28 + j * 3},${58 + j * 4})`; x.fillRect(0, j, 16, 1); } x.fillStyle = '#EAF2FF'; [[2, 2], [7, 4], [12, 1], [4, 8], [10, 7], [14, 10], [1, 12]].forEach(([a, b]) => x.fillRect(a, b, 1, 1)); x.fillStyle = '#F4F7FA'; x.fillRect(0, 13, 16, 3); x.fillStyle = '#FFF7C8'; x.fillRect(12, 3, 2, 2); }),
+  faccia: pix(8, 8, x => { x.fillStyle = '#E0AC80'; x.fillRect(0, 0, 8, 8); x.fillStyle = '#C98F66'; x.fillRect(0, 7, 8, 1); x.fillStyle = '#fff'; x.fillRect(1, 3, 2, 1); x.fillRect(5, 3, 2, 1); x.fillStyle = '#2A3328'; x.fillRect(2, 3, 1, 1); x.fillRect(5, 3, 1, 1); x.fillStyle = '#5A3418'; x.fillRect(2, 5, 4, 1); x.fillRect(1, 6, 1, 1); x.fillRect(6, 6, 1, 1); x.fillRect(1, 2, 2, 1); x.fillRect(5, 2, 2, 1); }),
+  fronteTuta: pix(8, 8, x => { x.fillStyle = '#C33222'; x.fillRect(0, 0, 8, 8); x.fillStyle = '#44513F'; x.fillRect(1, 3, 6, 5); x.fillRect(1, 0, 1, 3); x.fillRect(6, 0, 1, 3); x.fillStyle = '#D9BF87'; x.fillRect(1, 3, 1, 1); x.fillRect(6, 3, 1, 1); x.fillStyle = '#2E382B'; x.fillRect(3, 5, 2, 2); }),
+};
+
+/* ---------- renderer, scena, luci: casa d'inverno ---------- */
+const gl = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(LW, LH, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
+const scena = new THREE.Scene(); scena.background = new THREE.Color(0x07080A);
+const cam = new THREE.PerspectiveCamera(66, LW / LH, .05, 60); cam.rotation.order = 'YXZ'; scena.add(cam);
+const ambiente = new THREE.HemisphereLight(0x9FB8E0, 0x1A1C24, .16); scena.add(ambiente);
+const lampada = new THREE.PointLight(0xFFD49A, 5, 9, 1.4); lampada.position.set(0, 2.45, 1.0); lampada.castShadow = true; lampada.shadow.mapSize.set(512, 512); scena.add(lampada);
+const luna = new THREE.PointLight(0x8FB0E0, 1.0, 4, 1.6); luna.position.set(2.4, 1.9, 1.2); scena.add(luna);
+
+const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
+const cubo = (w, h, d, m, x = 0, y = 0, z = 0, padre = scena) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; padre.add(b); return b; };
+const M = { bianco: lam(0xF4F4EE), legno: lam(0xA9804E), legnoScuro: lam(0x6E4E30), scuro: lam(C.bosco), rosso: lam(C.rosso), salvia: lam(C.salvia), ottone: lam(C.ottone), grigio: lam(0x8A8F92), cromo: lam(0xC8D0D4), blu: lam(0x3B6FB6), ghiaccio: lam(0xDDF2FF, { emissive: 0x223344 }) };
+
+// casa: x -3..3, z -2..4, altezza 3.2
+{
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), lam(0xffffff, { map: TEX.piastrelle.clone() })); p.material.map.wrapS = p.material.map.wrapT = THREE.RepeatWrapping; p.material.map.repeat.set(6, 6); p.material.map.needsUpdate = true;
+  p.rotation.x = -Math.PI / 2; p.position.set(0, 0, 1); p.receiveShadow = true; scena.add(p);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), lam(0xffffff, { map: TEX.soffitto })); s.rotation.x = Math.PI / 2; s.position.set(0, 3.2, 1); scena.add(s);
+  const parete = (w, x, z, ry) => { const tm = TEX.muro.clone(); tm.wrapS = tm.wrapT = THREE.RepeatWrapping; tm.repeat.set(w, 3); tm.needsUpdate = true; const b = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), lam(0xffffff, { map: tm })); b.position.set(x, 1.6, z); b.rotation.y = ry; b.receiveShadow = true; scena.add(b); };
+  parete(6, 0, -2, 0); parete(6, -3, 1, Math.PI / 2); parete(6, 3, 1, -Math.PI / 2); parete(6, 0, 4, Math.PI);
+  // finestra con la neve sopra il lavello (parete destra)
+  const f = new THREE.Group(); f.position.set(2.97, 1.95, 1.2); f.rotation.y = -Math.PI / 2; scena.add(f);
+  const vetro = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .8), new THREE.MeshBasicMaterial({ map: TEX.notte })); vetro.position.z = .01; f.add(vetro);
+  [[1.3, .1, 0, .45], [1.3, .1, 0, -.45], [.1, 1.0, -.6, 0], [.1, 1.0, .6, 0], [.06, .8, 0, 0]].forEach(([a, b, px, py]) => cubo(a, b, .1, M.bianco, px, py, .04, f));
+  for (let i = 0; i < 8; i++) cubo(.03, .06 + caso(i + 60) * .14, .03, M.ghiaccio, 2.92, 1.5 - (.03 + caso(i + 60) * .07), .7 + i * .14);
+  // mobile del lavello con piano e vasca
+  cubo(.65, .85, 1.4, lam(0x6F8A6A), 2.66, .425, 1.2); cubo(.7, .05, 1.45, lam(0xB9B6AE), 2.65, .875, 1.2);
+  cubo(.46, .02, .58, lam(0x3A3F44), 2.65, .9, 1.2).castShadow = false;
+  [[.5, .03, .04, 2.65, .91, .9], [.5, .03, .04, 2.65, .91, 1.5], [.04, .03, .6, 2.4, .91, 1.2], [.04, .03, .6, 2.9, .91, 1.2]].forEach(([a, b, c, px, py, pz]) => cubo(a, b, c, M.cromo, px, py, pz));
+  // tavolo, sedie, mensola con le tazze
+  cubo(1.2, .05, .8, M.legno, -1.2, .74, 2.9); [[-.55, -.35], [.55, -.35], [-.55, .35], [.55, .35]].forEach(([a, b]) => cubo(.05, .72, .05, M.legnoScuro, -1.2 + a, .36, 2.9 + b));
+  cubo(.45, .05, .45, M.legnoScuro, -1.2, .46, 2.25); cubo(.45, .5, .05, M.legnoScuro, -1.2, .72, 2.05);
+  cubo(1.0, .04, .25, M.legno, -0.9, 1.7, -1.88); [0, 1, 2].forEach(i => cubo(.1, .12, .1, lam([0xC33222, 0xF4F4EE, 0x3B6FB6][i]), -1.25 + i * .3, 1.78, -1.85));
+  // lampadina appesa al filo
+  cubo(.02, .5, .02, M.scuro, 0, 2.95, 1.0).castShadow = false;
+}
+const bulbo = cubo(.1, .13, .1, new THREE.MeshBasicMaterial({ color: 0xFFE9A8 }), 0, 2.64, 1.0); bulbo.castShadow = false;
+
+/* ---------- termosifoni gelati sulla parete sinistra ---------- */
+const TERMI = [-0.6, 1.9];
+const brine = [];
+TERMI.forEach(tz => {
+  for (let i = 0; i < 9; i++) cubo(.2, .75, .12, lam(0xA9D6EE), -2.88, .52, tz - .56 + i * .14);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .8), new THREE.MeshBasicMaterial({ color: 0xE6F4FF, transparent: true, opacity: .3 })); b.position.set(-2.77, .52, tz); b.rotation.y = Math.PI / 2; scena.add(b); brine.push(b);
+});
+const MANOP = new THREE.Vector3(-2.86, .9, TERMI[0] + .72);
+cubo(.05, .2, .05, M.cromo, MANOP.x, MANOP.y - .14, MANOP.z);
+const manopola = cubo(.11, .11, .11, M.bianco, MANOP.x, MANOP.y, MANOP.z);
+
+/* ---------- rubinetto ---------- */
+cubo(.07, .24, .07, M.cromo, 2.88, 1.0, 1.2); cubo(.3, .05, .05, M.cromo, 2.74, 1.12, 1.2);
+const manRossa = cubo(.09, .05, .09, M.rosso, 2.88, 1.0, 1.36), manBlu = cubo(.09, .05, .09, M.blu, 2.88, 1.0, 1.04);
+const getto = cubo(.04, .2, .04, lam(C.acqua, { transparent: true, opacity: .85 }), 2.61, 1.0, 1.2); getto.castShadow = false;
+const blocco = cubo(.3, .12, .34, M.ghiaccio, 2.65, .96, 1.2); blocco.castShadow = false;
+
+/* ---------- il BOSS: la caldaia ---------- */
+const CAL = new THREE.Vector3(0.4, 1.9, -1.78);
+const caldaia = new THREE.Group(); caldaia.position.copy(CAL); scena.add(caldaia);
+const matCorpo = lam(0xF4F4EE);
+cubo(1.1, 1.4, .4, matCorpo, 0, 0, 0, caldaia);
+cubo(1.1, .32, .42, lam(0xE2E4DE), 0, -.55, 0, caldaia);
+const occhi = [-.24, .24].map(dx => cubo(.22, .08, .02, new THREE.MeshBasicMaterial({ color: 0x220808 }), dx, .32, .21, caldaia));
+const ciglia = [-.24, .24].map(dx => { const c = cubo(.26, .04, .02, lam(0x2A2A2A), dx, .42, .21, caldaia); c.rotation.z = dx < 0 ? -.25 : .25; return c; });
+for (let i = 0; i < 4; i++) cubo(.5, .03, .02, lam(0x3A3A3A), 0, .02 - i * .07, .21, caldaia);
+cubo(.3, .3, .02, lam(0xffffff), -.24, -.55, .22, caldaia);
+const ago = cubo(.025, .12, .01, M.rosso, -.24, -.55, .235, caldaia); ago.geometry.translate(0, .05, 0);
+const tastoReset = cubo(.07, .07, .02, new THREE.MeshBasicMaterial({ color: 0x2A2A2A }), 0, -.55, .225, caldaia);
+const display = cubo(.26, .1, .01, new THREE.MeshBasicMaterial({ color: 0x55E08A }), .24, -.55, .22, caldaia);
+[-.36, -.12, .12, .36].forEach(dx => cubo(.06, .62, .06, M.ottone, dx, -1.02, 0, caldaia));
+const SCAR = new THREE.Vector3(CAL.x + .36, CAL.y - 1.12, CAL.z + .1);
+const valvola = cubo(.16, .05, .05, M.rosso, .36, -1.12, .055, caldaia);
+const nastroV = cubo(.14, .14, .14, lam(0xA8A8A8), .36, -1.12, .04, caldaia); nastroV.castShadow = false;
+const fiamme = new THREE.PointLight(0xFF7A2A, 0, 7, 1.2); fiamme.position.set(CAL.x, 1.4, CAL.z + 1.2); scena.add(fiamme);
+const luceBoss = new THREE.PointLight(0xFF3A2A, 0, 4, 1.4); luceBoss.position.set(0, .2, .9); caldaia.add(luceBoss);
+
+/* ---------- prima persona: braccio e attrezzi ---------- */
+const vm = new THREE.Group(); cam.add(vm);
+const braccio = new THREE.Group(); vm.add(braccio);
+const matManica = lam(C.rosso), matMano = lam(0xE0AC80);
+cubo(.085, .085, .4, matManica, 0, 0, .12, braccio); cubo(.08, .08, .11, matMano, 0, 0, -.13, braccio);
+const presa = new THREE.Group(); presa.position.set(0, .02, -.2); presa.scale.setScalar(.65); braccio.add(presa);
+const ATT = {
+  chiave: (() => { const g = new THREE.Group(); cubo(.04, .32, .04, M.ottone, 0, .12, 0, g); cubo(.12, .05, .04, M.ottone, 0, .3, 0, g); cubo(.03, .06, .04, M.ottone, -.05, .34, 0, g); cubo(.03, .06, .04, M.ottone, .05, .34, 0, g); return g; })(),
+  nastro: (() => { const g = new THREE.Group(); cubo(.16, .16, .06, lam(0xA8A8A8), 0, .06, 0, g); cubo(.07, .07, .07, lam(0x4A3A2A), 0, .06, 0, g); return g; })(),
+  manopola: (() => { const g = new THREE.Group(); cubo(.15, .15, .15, M.bianco, 0, .08, 0, g); cubo(.04, .04, .04, M.cromo, 0, -.02, 0, g); return g; })(),
+};
+Object.values(ATT).forEach(o => { o.visible = false; presa.add(o); });
+vm.traverse(m => { if (m.isMesh) { m.castShadow = false; m.renderOrder = 10; } });
+
+/* ---------- particelle ---------- */
+function pool(n, colore, lato, op = 1) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(lato, lato, lato), new THREE.MeshBasicMaterial({ color: colore, transparent: op < 1, opacity: op }), n); im.frustumCulled = false; im.count = 0; scena.add(im); return im; }
+const PT = { acqua: pool(200, C.acqua, .045, .85), vapore: pool(200, 0xE8EEF2, .12, .55), fiato: pool(20, 0xF2F6FA, .06, .35), brina: pool(60, 0xE8F6FF, .05, .8), fuoco: pool(160, 0xFF8A3A, .14, .9), detriti: pool(40, 0xEDEDE6, .1), fumo: pool(220, 0x6E6862, .2, .8) };
+const dm = new THREE.Object3D();
+function metti(im, l) { im.count = Math.min(l.length, im.instanceMatrix.count); for (let i = 0; i < im.count; i++) { const [x, y, z, s = 1, r = 0] = l[i]; dm.position.set(x, y, z); dm.scale.setScalar(Math.max(.001, s)); dm.rotation.set(r, r * .7, 0); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); } im.instanceMatrix.needsUpdate = true; }
+
+/* ---------- effetti sonori (sintetizzati, niente file) ---------- */
+const AU = { ctx: null, on: true, master: null, rumore: null, loop: {} };
+function audio() {
+  if (!AU.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    AU.ctx = new AC(); AU.master = AU.ctx.createGain(); AU.master.gain.value = AU.on ? .55 : 0; AU.master.connect(AU.ctx.destination);
+    const b = AU.ctx.createBuffer(1, AU.ctx.sampleRate * 2, AU.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.rumore = b;
+  }
+  if (AU.ctx.state === 'suspended') AU.ctx.resume();
+  return AU.ctx;
+}
+function tono({ f = 440, f2, tipo = 'square', dur = .1, vol = .2, att = .005, rit = 0, lfo = 0, lfoAmp = 0 }) {
+  const c = audio(); if (!c) return; const t = c.currentTime + rit;
+  const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  if (lfo) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = lfo; lg.gain.value = vol * lfoAmp; l.connect(lg); lg.connect(g.gain); l.start(t); l.stop(t + dur); }
+  o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + dur + .02);
+}
+function fruscio({ dur = .3, vol = .3, filtro = 'bandpass', f = 1000, f2, q = 1, rit = 0, att = .01, lfo = 0 }) {
+  const c = audio(); if (!c) return; const t = c.currentTime + rit;
+  const s = c.createBufferSource(); s.buffer = AU.rumore; s.loop = true;
+  const fl = c.createBiquadFilter(); fl.type = filtro; fl.frequency.setValueAtTime(f, t); fl.Q.value = q; if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  if (lfo) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = lfo; lg.gain.value = vol * .8; l.connect(lg); lg.connect(g.gain); l.start(t); l.stop(t + dur); }
+  s.connect(fl); fl.connect(g); g.connect(AU.master); s.start(t, Math.random()); s.stop(t + dur + .02);
+}
+// suoni continui: acqua che scorre, vapore dallo scarico, ronzio della caldaia
+function loopRumore(nome, filtro, f, q) {
+  const c = audio(); if (!c || AU.loop[nome]) return AU.loop[nome];
+  const s = c.createBufferSource(); s.buffer = AU.rumore; s.loop = true; const fl = c.createBiquadFilter(); fl.type = filtro; fl.frequency.value = f; fl.Q.value = q;
+  const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(AU.master); s.start(); return (AU.loop[nome] = { g, fl });
+}
+function loopTono(nome, tipo, f, filtroF) {
+  const c = audio(); if (!c || AU.loop[nome]) return AU.loop[nome];
+  const o = c.createOscillator(); o.type = tipo; o.frequency.value = f; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filtroF;
+  const g = c.createGain(); g.gain.value = 0; o.connect(fl); fl.connect(g); g.connect(AU.master); o.start(); return (AU.loop[nome] = { g, fl, o });
+}
+function volume(nome, v) { const l = AU.loop[nome]; if (l && AU.ctx) l.g.gain.setTargetAtTime(v, AU.ctx.currentTime, .08); }
+const SFX = {
+  ui: () => tono({ f: 660, dur: .06, vol: .1 }),
+  no: () => { tono({ f: 220, dur: .08, vol: .12 }); tono({ f: 150, dur: .14, vol: .12, rit: .09 }); },
+  start: () => [392, 523, 659, 784].forEach((f, i) => tono({ f, dur: .09, vol: .1, rit: i * .07 })),
+  passo: () => fruscio({ dur: .07, vol: .12, filtro: 'lowpass', f: 380 }),
+  click: () => { tono({ f: 1500, dur: .03, vol: .14 }); fruscio({ dur: .03, vol: .1, filtro: 'highpass', f: 3000 }); },
+  gnik: () => { tono({ f: 900, f2: 1500, tipo: 'sawtooth', dur: .13, vol: .05 }); tono({ f: 1200, f2: 700, tipo: 'sawtooth', dur: .15, vol: .05, rit: .17 }); },
+  brrr: () => { tono({ f: 82, tipo: 'sawtooth', dur: .9, vol: .16, lfo: 23, lfoAmp: .9 }); tono({ f: 123, tipo: 'square', dur: .9, vol: .05, lfo: 23, lfoAmp: .9 }); },
+  scritch: () => [0, .16, .32].forEach(r => fruscio({ dur: .11, vol: .22, filtro: 'bandpass', f: 3800, q: 2, rit: r })),
+  crac: () => { fruscio({ dur: .18, vol: .4, filtro: 'highpass', f: 1500 }); tono({ f: 300, f2: 90, dur: .12, vol: .14 }); },
+  splash: () => fruscio({ dur: .9, vol: .45, filtro: 'bandpass', f: 1600, f2: 500, q: .6 }),
+  pssh: (d = 1.2, v = .4) => fruscio({ dur: d, vol: v, filtro: 'highpass', f: 2400, att: .03 }),
+  grrr: () => { tono({ f: 58, tipo: 'sawtooth', dur: .8, vol: .3, lfo: 9, lfoAmp: .8 }); tono({ f: 87, tipo: 'sawtooth', dur: .8, vol: .12, lfo: 9, lfoAmp: .8 }); },
+  bonk: () => { tono({ f: 230, f2: 70, tipo: 'sine', dur: .28, vol: .5 }); fruscio({ dur: .06, vol: .3, filtro: 'lowpass', f: 900 }); },
+  clonk: () => { tono({ f: 170, f2: 95, dur: .14, vol: .18 }); tono({ f: 120, dur: .1, vol: .12, rit: .1 }); },
+  colpo: () => tono({ f: 540, f2: 110, dur: .4, vol: .16 }),
+  yes: () => [523, 659, 784, 1047].forEach((f, i) => tono({ f, dur: .12, vol: .12, rit: i * .09 })),
+  bip: () => tono({ f: 1900, dur: .06, vol: .07 }),
+  boom: () => { fruscio({ dur: 2.6, vol: .95, filtro: 'lowpass', f: 1200, f2: 70, att: .005 }); tono({ f: 95, f2: 28, tipo: 'sine', dur: 1.8, vol: .8 }); fruscio({ dur: .4, vol: .5, filtro: 'highpass', f: 2000, att: .005 }); },
+  gameover: () => [392, 330, 262, 196].forEach((f, i) => tono({ f, dur: .26, vol: .14, rit: .2 + i * .26 })),
+  squillo: () => [0, 1.1].forEach(r => { tono({ f: 440, tipo: 'sine', dur: .7, vol: .12, rit: r, lfo: 20, lfoAmp: .5 }); tono({ f: 480, tipo: 'sine', dur: .7, vol: .12, rit: r, lfo: 20, lfoAmp: .5 }); }),
+  vittoria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono({ f, dur: .16, vol: .12, rit: 2.3 + i * .12 })),
+};
+
+/* ---------- stato del gioco ---------- */
+const ora = () => performance.now() / 1000;
+const VISTE = {
+  titolo: { p: [0, 2.4, 3.6], yaw: .08, pitch: -.15 },
+  centro: { p: [0.1, 1.65, 3.0], yaw: 0.05, pitch: -0.02 },
+  termosifone: { p: [-1.75, 1.65, 2.0], yaw: 1.57, pitch: -0.62 },
+  lavello: { p: [1.75, 1.65, 1.2], yaw: -1.57, pitch: -0.45 },
+  caldaia: { p: [0.4, 1.65, 0.9], yaw: 0, pitch: 0.05 },
+  vicino: { p: [0.4, 1.65, 0.1], yaw: 0, pitch: -0.5 },
+  caduto: { p: [0.4, 1.2, 1.7], yaw: 0, pitch: 0.32, roll: 0.3 },
+};
+let st;
+function nuovoStato() {
+  return {
+    fase: 'titolo', dove: 'titolo', vite: 3, temp: 8, brina: .3, gelo: 0, acqua: false, acquaT: 0, manopolaGiri: 0, manopolaVia: false,
+    cam: { da: VISTE.titolo, a: VISTE.titolo, t0: 0, dur: 0 }, look: { yaw: 0, pitch: 0 },
+    braccio: null, occupatoFino: 0, coda: [], botti: [], banner: null, scosse: [], persi: [],
+    visti: {}, boss: { attivo: false, sveglioT: 0, p: 0, valvola: 'chiusa', apertaT: 0, yes: false, reset: 0, brum: false, bipT: 0 },
+    sbuffoT: -9, schizziT: -9, boomT: 0, colpiT: [], ultimoPasso: 0, sel: -1,
+  };
+}
+st = nuovoStato();
+const dopo = (s, fn) => st.coda.push({ t: ora() + s, fn });
+const botto = (str, col = '#FFE27A', d = .9) => st.botti.push({ str, col, t0: ora(), d });
+const scossa = (amp, d = .6) => st.scosse.push({ t0: ora(), d, amp });
+function anima(tipo, dur) { st.braccio = { tipo, t0: ora(), dur }; st.occupatoFino = Math.max(st.occupatoFino, ora() + dur); }
+
+function camAttuale(t) {
+  const c = st.cam, k = liscia(seg(t, c.t0, c.t0 + c.dur || 1e-6)), a = c.da, b = c.a;
+  let dy = b.yaw - a.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  return { p: a.p.map((v, i) => lerp(v, b.p[i], k)), yaw: a.yaw + dy * k, pitch: lerp(a.pitch, b.pitch, k), roll: lerp(a.roll || 0, b.roll || 0, k), muove: c.dur > .7 && t < c.t0 + c.dur, k };
+}
+function vai(nome, dur = 1.5) {
+  const t = ora(), c = camAttuale(t);
+  st.cam = { da: { p: c.p, yaw: c.yaw + st.look.yaw, pitch: c.pitch + st.look.pitch, roll: c.roll }, a: VISTE[nome], t0: t, dur };
+  st.look.yaw = st.look.pitch = 0; st.dove = nome; st.occupatoFino = Math.max(st.occupatoFino, t + dur * .8); aggiornaUI(true);
+  if (nome === 'termosifone' && !st.visti.t) { st.visti.t = 1; dopo(dur * .7, () => mostraBanner('INDIZIO', 'Il termosifone')); }
+  if (nome === 'lavello' && !st.visti.l) { st.visti.l = 1; dopo(dur * .7, () => mostraBanner('INDIZIO', "L'acqua calda")); }
+  if (nome === 'caldaia' && !st.boss.attivo) svegliaBoss(dur);
+}
+function mostraBanner(testa, nome, rosso = false) { st.banner = { testa, nome, t0: ora(), rosso }; }
+
+/* ---------- azioni ---------- */
+const AZIONI = {
+  toccaTermo() { anima('tocca', 1.3); dopo(.35, () => { botto('BRRR', '#BFE6FF', 1); SFX.brrr(); st.temp = Math.max(5, st.temp - .7); st.brina = Math.min(1, st.brina + .3); scossa(.15); }); },
+  giraManopola() {
+    anima('gira', 1.4); dopo(.2, () => { SFX.gnik(); botto('GNIK', '#ffffff', .5); }); dopo(.8, () => { SFX.gnik(); botto('GNIK', '#ffffff', .5); });
+    if (st.manopolaGiri++ >= 1) dopo(1.3, () => { st.manopolaVia = true; st.manopolaViaT = ora(); SFX.crac(); botto('CRAC!'); scossa(.4); st.brina = 1; st.temp = Math.max(5, st.temp - .5); anima('manopola', 2.2); });
+    else dopo(1.3, () => { botto('BRRR', '#BFE6FF', 1); SFX.brrr(); });
+  },
+  nastroTermo() { anima('nastro', 1.5); dopo(.2, SFX.scritch); dopo(.25, () => botto('SCRITCH', '#ffffff', .7)); dopo(1.5, () => { botto('BRRR', '#BFE6FF', 1); SFX.brrr(); }); },
+  apriAcqua() {
+    anima('gira', .9); dopo(.2, () => { SFX.gnik(); botto('GNIK', '#ffffff', .5); });
+    dopo(.6, () => { st.acqua = true; st.acquaT = ora(); });
+    dopo(1.0, () => { anima('mano', 1.8); });
+    dopo(1.5, () => { botto('BRRRRR', '#BFE6FF', 1.2); SFX.brrr(); st.gelo = .55; st.temp = Math.max(5, st.temp - .7); scossa(.2); });
+  },
+  chiudiAcqua() { anima('gira', .8); dopo(.2, () => { SFX.gnik(); }); dopo(.5, () => { st.acqua = false; }); },
+  nastroAcqua() {
+    anima('nastro', 1.5); dopo(.2, SFX.scritch); dopo(.25, () => botto('SCRITCH', '#ffffff', .7));
+    if (st.acqua) dopo(1.3, () => { st.schizziT = ora(); SFX.splash(); botto('SPLASH!', '#9FD0F0', 1); scossa(.5); anima('ripara', 1.4); st.temp = Math.max(5, st.temp - .5); });
+  },
+  premiReset() {
+    if (st.dove !== 'vicino') vai('vicino', .7);
+    const r = st.dove === 'vicino' ? 0 : .75;
+    dopo(r, () => anima('premi', .55)); dopo(r + .28, () => { SFX.click(); botto('CLICK', '#ffffff', .45); st.boss.p = Math.min(.97, st.boss.p + .1); st.boss.reset++; st.resetLuceT = ora(); });
+    dopo(r + .3, () => { if (st.boss.p >= .9 || st.boss.reset % 3 === 0) attaccoBoss(.5); });
+    st.occupatoFino = Math.max(st.occupatoFino, ora() + r + .9);
+  },
+  apriScarico() {
+    if (st.dove !== 'vicino') vai('vicino', .7);
+    const r = st.dove === 'vicino' ? 0 : .75;
+    dopo(r, () => anima('chiave', 1.3));
+    if (st.boss.valvola === 'nastro') { dopo(r + .4, () => { SFX.gnik(); botto('GNEEK', '#ffffff', .6); }); dopo(r + 1.0, () => { SFX.no(); }); return; }
+    dopo(r + .5, () => { SFX.gnik(); botto('GNIK', '#ffffff', .5); });
+    dopo(r + .8, () => { st.boss.valvola = 'aperta'; st.boss.apertaT = ora(); st.boss.yes = false; botto('PSSSSSSH', '#BFE6FF', 1.4); });
+  },
+  nastroScarico() {
+    if (st.dove !== 'vicino') vai('vicino', .7);
+    const r = st.dove === 'vicino' ? 0 : .75;
+    dopo(r, () => anima('nastro', 1.8)); dopo(r + .25, SFX.scritch); dopo(r + .3, () => botto('SCRITCH', '#ffffff', .7)); dopo(r + 1.0, SFX.scritch); dopo(r + 1.05, () => botto('SCRITCH', '#ffffff', .7));
+    dopo(r + 1.6, () => { st.boss.valvola = 'nastro'; st.boss.brum = false; });
+  },
+  calcio() { anima('calcio', .7); dopo(.3, () => { SFX.bonk(); botto('BONK!'); scossa(.7, .5); st.boss.p = Math.min(.97, st.boss.p + .12); }); dopo(.7, () => { SFX.grrr(); botto('GRRRRR', '#FF5A45', .6); scossa(.3); }); },
+};
+function svegliaBoss(dur) {
+  st.boss.attivo = true; st.boss.sveglioT = ora() + dur * .8; st.occupatoFino = Math.max(st.occupatoFino, ora() + dur + 1.8);
+  dopo(dur * .8, () => { mostraBanner('BOSS FINALE', 'La caldaia', true); SFX.grrr(); scossa(.4, 1); });
+  dopo(dur * .8 + 1.0, () => { SFX.pssh(.8, .25); botto('PSSSH!', '#ffffff', .8); });
+}
+function attaccoBoss(rit) {
+  st.occupatoFino = Math.max(st.occupatoFino, ora() + rit + 2.2);
+  dopo(rit, () => { SFX.grrr(); botto('GRRRRR', '#FF5A45', .6); scossa(.3); });
+  dopo(rit + .7, () => { st.sbuffoT = ora(); SFX.pssh(1.4, .55); botto('PSSSSSH!', '#ffffff', 1); scossa(.9, 1); anima('ripara', 1.6); st.boss.p = Math.max(.5, st.boss.p - .15); });
+  dopo(rit + .9, () => perdiVite(1));
+}
+function perdiVite(n) {
+  for (let i = 0; i < n && st.vite > 0; i++) { st.vite--; st.persi.push({ i: st.vite, t0: ora() }); }
+  st.colpiT.push(ora()); SFX.colpo();
+  if (st.vite <= 0 && !st.boomT) dopo(1.6, gameOver);
+}
+function boom() {
+  if (st.boomT) return; st.boomT = ora(); st.coda = []; st.braccio = null;
+  SFX.boom(); botto('BOOM!', '#FF8A3A', 1.1); scossa(1.6, 1.2); perdiVite(Math.max(1, st.vite)); vai('caduto', .5);
+  ['acqua', 'scarico', 'ronzio'].forEach(n => volume(n, 0));
+  dopo(1.8, gameOver);
+}
+function gameOver() { if (st.fase !== 'gioco') return; st.fase = 'fine'; SFX.gameover(); schermo('fine'); aggiornaUI(true); }
+function chiamaSeproc() {
+  if (st.fase === 'titolo' || st.fase === 'scelta') return;
+  st.fase = 'vinto'; ['acqua', 'scarico', 'ronzio'].forEach(n => volume(n, 0)); SFX.squillo(); SFX.vittoria(); schermo('vinto'); aggiornaUI(true);
+}
+
+/* ---------- il mondo, frame per frame ---------- */
+const vC = new THREE.Vector3(), vD = new THREE.Vector3();
+function sfarfallio(t) { const c = t % 2.9; return c < .5 ? (Math.sin(c * 60) * Math.sin(c * 17) > 0 ? 1 : .25) : 1; }
+function aggiornaPressione(t, dt) {
+  const b = st.boss; if (!b.attivo || st.boomT || st.fase !== 'gioco') return;
+  if (t < b.sveglioT + 1.2) { b.p = .65 * liscia(seg(t, b.sveglioT, b.sveglioT + 1.2)); return; }
+  if (b.valvola === 'aperta') {
+    b.p = Math.max(.22, b.p - .2 * dt);
+    if (b.p <= .32 && !b.yes) { b.yes = true; dopo(.2, () => { botto('YES!', '#5BD08B', 1); SFX.yes(); anima('yes', 1.1); }); }
+    if (t - b.apertaT > 7) { b.valvola = 'chiusa'; SFX.clonk(); botto('CLONK', '#ffffff', .6); }
+  } else if (b.valvola === 'nastro') {
+    b.p += .075 * dt;
+    if (b.p > .7 && !b.brum) { b.brum = true; SFX.grrr(); botto('BRRUUUM', '#FF5A45', 1.4); }
+  } else b.p += .01 * dt;
+  if (b.p > .85 && t - b.bipT > .35) { b.bipT = t; SFX.bip(); }
+  if (b.p >= 1) { b.p = 1; boom(); }
+}
+function mondo(t, dt) {
+  const fl = sfarfallio(t), spenta = !!st.boomT;
+  lampada.intensity = spenta ? 0 : 5 * fl;
+  bulbo.material.color.setHex(!spenta && fl > .6 ? 0xFFE9A8 : 0x55503A);
+  fiamme.intensity = st.boomT ? (6 * impulso(t, st.boomT, .8) + 2.2 + Math.sin(t * 13) * .5 + Math.sin(t * 31) * .3) : 0;
+  // indizi
+  manopola.visible = !st.manopolaVia; manopola.rotation.x = st.braccio && st.braccio.tipo === 'gira' && st.dove === 'termosifone' ? (t - st.braccio.t0) * 3 : 0;
+  brine.forEach(b => { b.material.opacity = .25 + .5 * st.brina; });
+  manRossa.rotation.y += ((st.acqua ? 2.4 : 0) - manRossa.rotation.y) * Math.min(1, dt * 8);
+  getto.visible = st.acqua; blocco.visible = false; getto.position.x = 2.61 + Math.sin(t * 40) * .004;
+  // boss
+  const b = st.boss, p = b.p, on = b.attivo && !st.boomT && t >= b.sveglioT, rabbia = on && (p > .85 || b.valvola === 'nastro' || t - st.sbuffoT < 1.4);
+  const pulsa = .5 + .5 * Math.sin(t * (rabbia ? 18 : 5));
+  occhi.forEach(o => o.material.color.setRGB(on ? .6 + .4 * pulsa : .13, on ? .08 * pulsa : .03, .03));
+  ciglia.forEach(c => { c.visible = on; c.position.y = .42 - (rabbia ? .03 : 0); });
+  luceBoss.intensity = on ? (rabbia ? 3 + 3 * pulsa : 1.2 + pulsa) : 0;
+  ago.rotation.z = 2.2 - p * 4 + (rabbia ? Math.sin(t * 40) * .12 : 0);
+  display.material.color.setHex(st.boomT ? 0x111111 : (p > .8 && Math.floor(t * 6) % 2 ? 0xFF4433 : 0x55E08A));
+  const premuto = st.resetLuceT && t - st.resetLuceT < .2;
+  tastoReset.material.color.setHex(premuto ? 0xFFE27A : 0x2A2A2A); tastoReset.position.z = .225 - (premuto ? .012 : 0);
+  const scuoti = on ? (t - b.sveglioT < 1 ? .012 : 0) + (rabbia ? .01 : 0) + (b.valvola === 'nastro' ? .03 * p : 0) : 0;
+  caldaia.position.set(CAL.x + Math.sin(t * 60) * scuoti, CAL.y + Math.cos(t * 47) * scuoti * .6, CAL.z);
+  const gonfio = on && b.valvola === 'nastro' ? 1 + .05 * p * pulsa : 1; caldaia.scale.set(gonfio, gonfio, gonfio);
+  matCorpo.color.setHex(0xF4F4EE).lerp(new THREE.Color(0x2A2624), st.boomT ? .8 * seg(t, st.boomT, st.boomT + .3) : 0);
+  valvola.rotation.x += ((b.valvola === 'aperta' ? 1.4 : 0) - valvola.rotation.x) * Math.min(1, dt * 6);
+  nastroV.visible = b.valvola === 'nastro' && !st.boomT; const nv = .8 + 1.4 * p * (b.valvola === 'nastro' ? 1 : 0) + (rabbia ? Math.sin(t * 30) * .08 : 0); nastroV.scale.set(nv, nv, nv);
+  // suoni continui
+  if (AU.ctx && st.fase === 'gioco') {
+    loopRumore('acqua', 'bandpass', 1300, .7); loopRumore('scarico', 'highpass', 2600, .5); const r = loopTono('ronzio', 'sawtooth', 46, 240);
+    volume('acqua', st.acqua ? .14 : 0); volume('scarico', b.valvola === 'aperta' && b.p > .23 ? .22 : 0);
+    volume('ronzio', on ? .05 + .25 * p * p : 0); if (r) r.o.frequency.setTargetAtTime(46 + 30 * p, AU.ctx.currentTime, .2);
+  }
+  // particelle
+  const acqua = [], vapore = [], fiato = [], brina = [], fuoco = [], detriti = [], fumo = [];
+  if (st.acqua) for (let i = 0; i < 24; i++) { const k = ((t * 2.2) + i / 24) % 1, a = caso(i) * 6.28; acqua.push([2.61 + Math.cos(a) * k * .12, .92 + k * .1 - k * k * .12, 1.2 + Math.sin(a) * k * .12, 1 - k]); }
+  if (t - st.schizziT < 1.2) for (let i = 0; i < 90; i++) { const k = ((t - st.schizziT) * 1.8 + i / 90) % 1; acqua.push([2.6 - k * 1.2 + (caso(i) - .5) * .3, 1.05 + k * .9 - k * k * 1.2, 1.2 + (caso(i + 5) - .5) * k * 1.2, 1]); }
+  if (st.fase === 'gioco' && !st.boomT) { const ciclo = (t % 2.2) / 1.0; if (ciclo < 1) for (let i = 0; i < 14; i++) { const k = ciclo; vC.set((caso(i) - .5) * .08 * (1 + k * 2), -.17 + (caso(i + 3) - .5) * .04 + k * .07, -.32 - k * .3); cam.localToWorld(vC); fiato.push([vC.x, vC.y, vC.z, (.35 + k * .5) * (1 - k)]); } }
+  if (st.manopolaVia && t - st.manopolaViaT < 1) for (let i = 0; i < 30; i++) { const k = seg(t, st.manopolaViaT, st.manopolaViaT + 1), a = caso(i + 90) * 6.28, v = .2 + caso(i + 120) * .4; brina.push([MANOP.x + Math.cos(a) * v * k, MANOP.y + (caso(i + 150) - .3) * v * k, MANOP.z + Math.sin(a) * v * k, 1 - k]); }
+  if (on && t - b.sveglioT < 1.2 && t > b.sveglioT) for (let i = 0; i < 40; i++) { const k = ((t - b.sveglioT) * 1.6 + i / 40) % 1; vapore.push([CAL.x + (caso(i) - .5) * .8 * (1 + k), CAL.y + .75 + k * .3, CAL.z + .2 + k * .8, .5 + k * 1.5]); }
+  if (t - st.sbuffoT < 1.2) { cam.getWorldPosition(vD); for (let i = 0; i < 160; i++) { const k = ((t - st.sbuffoT) * 2.2 + i / 160) % 1; vC.set(CAL.x, CAL.y + .1, CAL.z + .25).lerp(vD, k); vapore.push([vC.x + (caso(i) - .5) * .9 * k, vC.y + (caso(i + 4) - .5) * .7 * k, vC.z, .6 + k * 2.2]); } }
+  if (on && b.valvola === 'aperta' && b.p > .23) for (let i = 0; i < 100; i++) { const a = ((t * 1.6) + i / 100) % .6; acqua.push([SCAR.x + (caso(i) - .5) * a * .5, Math.max(.02, SCAR.y - a * a * 4.9), SCAR.z + .05 + a * .6, 1]); if (i % 3 === 0) vapore.push([SCAR.x + (caso(i + 2) - .5) * a, SCAR.y + a * .5, SCAR.z + a * .8, .5 + a * 2]); }
+  if (on && b.valvola === 'nastro' && p > .5) for (let i = 0; i < 40; i++) { const k = ((t * 1.5) + i / 40) % 1, lato = i % 2 ? 1 : -1; vapore.push([CAL.x + lato * (.6 + k * .5), CAL.y + .4 + (caso(i) - .5) * .6 + k * .3, CAL.z + .1 + k * .5, (.4 + k) * seg(p, .5, .8)]); }
+  if (st.boomT) {
+    const d = t - st.boomT;
+    if (d >= 1.4) for (let i = 0; i < 40; i++) { const k = ((t * .7) + i / 40) % 1; fuoco.push([CAL.x + (caso(i + 700) - .5) * 1.2, CAL.y - .6 + k * 1.2, CAL.z + .3 + caso(i + 750) * .3, (.6 + caso(i) * .6) * (1 - k)]); }
+    if (d < 1.4) for (let i = 0; i < 160; i++) { const a = caso(i + 800) * 6.28, bb = caso(i + 900) * 3.14, v = (1.5 + caso(i + 950) * 2.5) * Math.min(1, d * 4); fuoco.push([CAL.x + Math.cos(a) * Math.sin(bb) * v * .5, CAL.y + Math.cos(bb) * v * .4, CAL.z + .3 + Math.abs(Math.sin(a)) * v * .9, (1.6 - d) * (.6 + caso(i) * .8)]); }
+    for (let i = 0; i < 40; i++) { const a = caso(i + 1000) * 6.28, v = 2 + caso(i + 1050) * 2.5, dd = Math.min(d, 1.2); detriti.push([CAL.x + Math.cos(a) * v * dd * .6, Math.max(.05, CAL.y + (caso(i + 1100) * 3) * dd - 4.9 * dd * dd), CAL.z + .3 + Math.abs(Math.sin(a)) * v * dd, 1, d * 8 * caso(i)]); }
+    for (let i = 0; i < 220; i++) { const a = caso(i + 1200) * 6.28, k = Math.min(1, d * .9 + caso(i + 1300) * .2); fumo.push([CAL.x + Math.cos(a) * (.3 + caso(i + 1250) * 2.2) * k, .3 + caso(i + 1350) * 2.6 * k + Math.min(d, 6) * .1, CAL.z + .4 + caso(i + 1400) * 2.4 * k, (1 + caso(i) * 1.5) * Math.min(1, d * 2)]); }
+  }
+  metti(PT.acqua, acqua); metti(PT.vapore, vapore); metti(PT.fiato, fiato); metti(PT.brina, brina); metti(PT.fuoco, fuoco); metti(PT.detriti, detriti); metti(PT.fumo, fumo);
+}
+
+function posaBraccio(t, camInfo) {
+  let att = null, dx = .13, dy = -.2, dz = -.45, rx = 0, rz = 0;
+  if (camInfo.muove) { const f = t * 6.5; dx += Math.sin(f) * .02; dy += Math.abs(Math.cos(f)) * .02; }
+  const a = st.braccio;
+  if (a && t < a.t0 + a.dur) {
+    const u = (t - a.t0) / a.dur, e = liscia(seg(t, a.t0, a.t0 + .3)) * (1 - seg(t, a.t0 + a.dur - .3, a.t0 + a.dur)), w = (t - a.t0) * 7;
+    switch (a.tipo) {
+      case 'tocca': dx = .1; dy = lerp(-.2, -.17, e); dz = lerp(-.45, -.62, e); rz = Math.sin(t * 45) * .06 * e; break;
+      case 'gira': dx = .12; dy = lerp(-.2, -.12, e); dz = lerp(-.45, -.6, e); rz = Math.sin((t - a.t0) * 6) * .35 * e; break;
+      case 'mano': dx = lerp(.13, .06, e); dz = lerp(-.45, -.62, e); rz = Math.sin(t * 50) * .05 * e; break;
+      case 'nastro': att = 'nastro'; dx = .1 + Math.sin(w) * .05 * e; dy = -.2 + Math.cos(w) * .04 * e; dz = lerp(-.45, -.62, e); rz = Math.sin(w) * .3 * e; break;
+      case 'chiave': att = 'chiave'; dx = .1; dy = lerp(-.2, -.15, e); dz = lerp(-.45, -.6, e); rz = Math.sin((t - a.t0) * 8) * .35 * e; break;
+      case 'premi': dx = .07; dy = -.14; dz = -.5 - Math.sin(u * Math.PI) * .14; rx = .2; break;
+      case 'ripara': dx = .02 + Math.sin(t * 9) * .02; dy = -.09; dz = -.33; break;
+      case 'yes': dx = .1; dy = -.16 + Math.abs(Math.sin((t - a.t0) * 9)) * .07; dz = -.42; rx = .6; break;
+      case 'manopola': att = 'manopola'; dx = lerp(.12, .05, e); dy = -.1; dz = lerp(-.6, -.38, e); rx = .3 * e; break;
+      case 'calcio': dy = -.2 - .2 * Math.sin(u * Math.PI); break;
+    }
+  }
+  braccio.position.set(dx, dy, dz); braccio.rotation.set(rx, 0, rz);
+  Object.entries(ATT).forEach(([k, o]) => { o.visible = att === k; });
+  vm.visible = st.fase === 'gioco' && !st.boomT;
+  matMano.color.setHex(0xE0AC80).lerp(new THREE.Color(0x8FB8E8), st.gelo);
+}
+
+/* ---------- interfaccia: HUD disegnato ---------- */
+const hudC = document.getElementById('hud'), x = hudC.getContext('2d');
+const PF = '"Press Start 2P"';
+function testo(str, px, X, Y, col, allin = 'left', ombra = true) { x.font = `${px}px ${PF}`; x.textAlign = allin; x.textBaseline = 'alphabetic'; if (ombra) { x.fillStyle = 'rgba(0,0,0,.7)'; x.fillText(str, X + px / 8, Y + px / 8); } x.fillStyle = col; x.fillText(str, X, Y); }
+function sprite(m, X, Y, s, col, ctx = x) { m.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') { ctx.fillStyle = typeof col === 'object' ? col[c] : col; ctx.fillRect(X + i * s, Y + j * s, s, s); } })); }
+const CUORE = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+const FACCINA = ['..KKKK..', '.KKKKKK.', '.SSSSSS.', '.SWSSWS.', '.SSSSSS.', '.SMMMMS.', '..SSSS..'];
+const ICONE = {
+  nastro: { m: ['..GGGG..', '.GGGGGG.', 'GGG..GGG', 'GG....GG', 'GG....GG', 'GGG..GGG', '.GGGGGG.', '..GGGG..'], c: { G: '#9A9A9A' } },
+  chiave: { m: ['.O....O.', '.OO..OO.', '..OOOO..', '...OO...', '...OO...', '...OO...', '...OO...', '...OO...'], c: { O: '#C9A15A' } },
+  telefono: { m: ['.SSSSSS.', '.SWWWWS.', '.SWWWWS.', '.SWWWWS.', '.SWWWWS.', '.SSSSSS.', '.SSRRSS.', '.SSSSSS.'], c: { S: '#2A3328', W: '#9FD0F0', R: '#C33222' } },
+};
+function hud(t) {
+  x.clearRect(0, 0, W, H);
+  const g0 = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .75); g0.addColorStop(0, 'rgba(0,0,0,0)'); g0.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = g0; x.fillRect(0, 0, W, H);
+  if (st.fase === 'titolo' || st.fase === 'scelta') return;
+  // freddo: velo azzurro e brina sugli angoli
+  const c = seg(9 - st.temp, 0, 4);
+  x.fillStyle = `rgba(120,170,230,${.08 + .07 * c})`; x.fillRect(0, 0, W, H);
+  const R = 340 + 140 * c;
+  for (let i = 0; i < 420; i++) { const ang = i % 4, d = Math.pow(caso(i * 3 + 7), 1.8) * R, a = caso(i * 3 + 8) * Math.PI / 2, q = 10 + Math.round(caso(i * 3 + 9) * 2) * 6; const px = Math.cos(a) * d, py = Math.sin(a) * d, X = ang % 2 ? W - px : px, Y = ang < 2 ? py : H - py; x.fillStyle = `rgba(232,245,255,${.5 * (1 - d / R)})`; x.fillRect(Math.round(X / 6) * 6, Math.round(Y / 6) * 6, q, q); }
+  // vapore in faccia e schizzi
+  const sb = t - st.sbuffoT; if (sb < 2.4) { x.fillStyle = `rgba(236,240,244,${.8 * seg(sb, .1, .35) * (1 - seg(sb, .9, 2.4))})`; x.fillRect(0, 0, W, H); }
+  const sz = t - st.schizziT; if (sz < 2.2) for (let i = 0; i < 26; i++) { const X = caso(900 + i * 3) * W, Y = caso(901 + i * 3) * H, r = 18 + caso(902 + i * 3) * 50, al = 1 - seg(sz, 1.2, 2.2); x.fillStyle = `rgba(150,205,240,${.38 * al})`; x.fillRect(X - r, Y - r, r * 2, r * 2); x.fillStyle = `rgba(255,255,255,${.5 * al})`; x.fillRect(X - r * .5, Y - r * .6, r * .4, r * .4); }
+  // BOOM
+  if (st.boomT) { const d = t - st.boomT, f = impulso(t, st.boomT, .45); if (f > 0) { x.fillStyle = `rgba(255,160,60,${.8 * f})`; x.fillRect(0, 0, W, H); } x.fillStyle = `rgba(48,45,42,${.3 * seg(d, .3, 1.4)})`; x.fillRect(0, 0, W, H); }
+  st.colpiT.forEach(c0 => { const d = impulso(t, c0, 1.2); if (d > 0) { const g = x.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .7); g.addColorStop(0, 'rgba(200,0,0,0)'); g.addColorStop(1, `rgba(200,0,0,${.55 * d})`); x.fillStyle = g; x.fillRect(0, 0, W, H); } });
+  if (st.fase !== 'gioco') return;
+  // mirino, cuori, SEPROC, termometro
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.fillRect(W / 2 - 3, H / 2 - 22, 6, 44); x.fillRect(W / 2 - 22, H / 2 - 3, 44, 6);
+  for (let i = 0; i < 3; i++) { const p = st.persi.find(q => q.i === i), lamp = p && t - p.t0 < .9 && Math.floor(t * 10) % 2; if (lamp) continue; sprite(CUORE, 66 + i * 96, 156, 12, '#111'); sprite(CUORE, 60 + i * 96, 150, 12, i < st.vite ? '#E8352A' : '#4a4a4a'); }
+  x.fillStyle = 'rgba(42,51,40,.85)'; x.fillRect(W - 330, 140, 270, 70); testo('SEPROC', 30, W - 195, 190, '#EDF0EA', 'center');
+  { const g = st.temp, cc = seg(9 - g, 0, 4), col = `rgb(${Math.round(200 - 90 * cc)},${Math.round(230 - 20 * cc)},255)`;
+    x.fillStyle = 'rgba(20,20,20,.75)'; x.fillRect(W / 2 - 135, 136, 270, 80);
+    sprite(['.WW.', 'W..W', 'W..W', 'W.RW', 'WRRW', 'WRRW', 'RRRR', 'RRRR'], W / 2 - 115, 140, 9, { W: '#ffffff', R: col });
+    const s = String(Math.round(g)); testo(s, 42, W / 2 - 45, 198, col); x.fillStyle = col; x.fillRect(W / 2 - 45 + s.length * 42 + 4, 158, 11, 11); testo('C', 42, W / 2 - 45 + s.length * 42 + 20, 198, col); }
+  // barra della pressione (il boss)
+  const b = st.boss;
+  if (b.attivo && !st.boomT && t >= b.sveglioT) {
+    const v = b.p, rossa = v > .85 && Math.floor(t * 8) % 2, Y = 250;
+    x.fillStyle = 'rgba(15,10,10,.85)'; x.fillRect(60, Y, W - 120, 74);
+    testo('PRESSIONE', 22, 82, Y + 48, '#FF5A45');
+    x.fillStyle = '#3A1010'; x.fillRect(300, Y + 18, W - 390, 38);
+    x.fillStyle = rossa ? '#FFE27A' : (v < .45 ? '#5BD08B' : '#E8352A'); x.fillRect(300, Y + 18, (W - 390) * v, 38);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 4; x.strokeRect(300, Y + 18, W - 390, 38);
+  }
+  // cartello
+  if (st.banner) { const bn = st.banner, d = t - bn.t0; if (d < 3.2) { const k = seg(d, 0, .35), u = 1 - seg(d, 2.8, 3.2), y = 360 - (1 - k) * 200;
+    x.globalAlpha = u; x.fillStyle = 'rgba(15,18,14,.85)'; x.fillRect(90, y, W - 180, 170); x.fillStyle = bn.rosso ? '#C33222' : '#A98545'; x.fillRect(90, y, W - 180, 8);
+    testo(bn.testa, 28, W / 2, y + 70, bn.rosso ? '#FF5A45' : '#D9BF87', 'center'); testo(bn.nome, 36, W / 2, y + 135, '#ffffff', 'center'); x.globalAlpha = 1; } }
+  // onomatopee
+  st.botti = st.botti.filter(q => t < q.t0 + q.d);
+  st.botti.slice(-2).forEach((q, i, arr) => { const s = 1 + impulso(t, q.t0, q.d) * .8; x.save(); x.translate(W / 2, 720 - (arr.length - 1 - i) * 90); x.scale(s, s); testo(q.str, q.str === 'BOOM!' ? 80 : 58, 0, 0, q.col, 'center'); x.restore(); });
+}
+
+/* ---------- interfaccia: pulsanti ---------- */
+const $ = id => document.getElementById(id);
+const pannello = $('pannello'), barra = $('barra');
+function schermo(nome) { ['titolo', 'scelta', 'fine', 'vinto'].forEach(n => $(n).classList.toggle('on', n === nome)); }
+function icona(nome) { const cv = document.createElement('canvas'); cv.width = cv.height = 8; sprite(ICONE[nome].m, 0, 0, 1, ICONE[nome].c, cv.getContext('2d')); return cv.toDataURL(); }
+const SLOTS = ['nastro', 'chiave', null, null, 'telefono'];
+SLOTS.forEach((k, i) => { const b = document.createElement('button'); b.className = 'slot'; b.setAttribute('aria-label', k || 'vuoto'); if (k) { const im = new Image(); im.src = icona(k); b.appendChild(im); }
+  b.onclick = e => { e.stopPropagation(); if (k === 'telefono') { chiamaSeproc(); return; } st.sel = st.sel === i ? -1 : i; SFX.ui(); aggiornaUI(true); }; barra.appendChild(b); });
+{ const cv = document.createElement('canvas'); cv.width = cv.height = 8; sprite(FACCINA, 0, 0, 1, { K: '#2A3328', S: '#E0AC80', W: '#2A3328', M: '#5A3418' }, cv.getContext('2d')); $('cartaFdt').appendChild(cv); }
+document.querySelectorAll('.barre').forEach(el => { for (let j = 0; j < 10; j++) { const i = document.createElement('i'); if (j < +el.dataset.v) i.className = el.dataset.c; el.appendChild(i); } });
+
+function azioniPer() {
+  const b = st.boss;
+  if (st.dove === 'centro') return { dove: 'Dove vuoi andare?', chip: [['Termosifone', () => vai('termosifone')], ['Rubinetto', () => vai('lavello')], ['Caldaia', () => vai('caldaia')]] };
+  const via = ['< Torna indietro', () => vai('centro'), 'indietro'];
+  if (st.dove === 'termosifone') return { dove: 'IL TERMOSIFONE', lista: [['Tocca il termosifone', AZIONI.toccaTermo], ...(st.manopolaVia ? [] : [['Gira la manopola al massimo', AZIONI.giraManopola]]), ['Usa il nastro adesivo', AZIONI.nastroTermo], via] };
+  if (st.dove === 'lavello') return { dove: 'IL RUBINETTO', lista: [st.acqua ? ['Chiudi il rubinetto', AZIONI.chiudiAcqua] : ["Apri l'acqua calda", AZIONI.apriAcqua], ['Usa il nastro adesivo', AZIONI.nastroAcqua], via] };
+  if (st.dove === 'caldaia' || st.dove === 'vicino') {
+    if (!b.attivo || ora() < b.sveglioT + 1.2) return { dove: 'LA CALDAIA', lista: [] };
+    return { dove: 'BOSS: LA CALDAIA', lista: [['Premi RESET', AZIONI.premiReset], ...(b.valvola === 'aperta' ? [] : [['Apri lo scarico con la chiave', AZIONI.apriScarico]]), ...(b.valvola === 'nastro' ? [] : [['Chiudi lo scarico col nastro', AZIONI.nastroScarico]]), ['Dai un calcio alla caldaia', AZIONI.calcio], via] };
+  }
+  return { lista: [] };
+}
+let firmaUI = '';
+function aggiornaUI(forza) {
+  const occ = ora() < st.occupatoFino, b = st.boss;
+  const firma = [st.fase, st.dove, occ, b.valvola, b.attivo, ora() < b.sveglioT + 1.2, st.acqua, st.manopolaVia, !!st.boomT, st.sel, b.p > .85].join('|');
+  if (!forza && firma === firmaUI) return; firmaUI = firma;
+  [...barra.children].forEach((s, i) => { s.classList.toggle('sel', i === st.sel); s.classList.toggle('chiama', i === 4 && st.fase === 'gioco' && b.p > .85 && !st.boomT); });
+  barra.style.display = st.fase === 'gioco' && !st.boomT ? 'flex' : 'none'; $('suono').style.display = st.fase === 'gioco' ? 'block' : 'none';
+  pannello.innerHTML = '';
+  if (st.fase !== 'gioco' || st.boomT) return;
+  const a = azioniPer(); if (a.dove) { const d = document.createElement('div'); d.className = 'dove'; d.textContent = a.dove; pannello.appendChild(d); }
+  const riga = document.createElement('div'); riga.className = 'riga' + (a.chip ? ' chip' : ''); pannello.appendChild(riga);
+  (a.chip || a.lista || []).forEach(([nome, fn, cls]) => { const bt = document.createElement('button'); bt.className = 'az' + (cls ? ' ' + cls : ''); bt.textContent = nome; bt.disabled = occ;
+    bt.onclick = e => { e.stopPropagation(); if (ora() < st.occupatoFino) return; SFX.ui(); fn(); aggiornaUI(true); }; riga.appendChild(bt); });
+}
+
+/* ---------- comandi: trascina per guardarti intorno, tocca gli oggetti ---------- */
+const gioco = $('gioco'), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const nascosto = new THREE.MeshBasicMaterial({ visible: false });
+const BERSAGLI = [['termosifone', [.5, 1, 1.4], [-2.82, .52, -.6]], ['termosifone', [.5, 1, 1.4], [-2.82, .52, 1.9]], ['lavello', [.9, 1.2, 1.6], [2.62, .8, 1.2]], ['caldaia', [1.4, 2.4, .7], [.4, 1.4, -1.68]]]
+  .map(([n, d, p]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...d), nascosto); m.position.set(...p); m.userData.nome = n; scena.add(m); return m; });
+let tocco = null;
+gioco.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; tocco = { x: e.clientX, y: e.clientY, mosso: false }; });
+gioco.addEventListener('pointermove', e => { if (!tocco || st.fase !== 'gioco') return; const dx = e.clientX - tocco.x, dy = e.clientY - tocco.y; if (Math.abs(dx) + Math.abs(dy) > 6) tocco.mosso = true;
+  if (tocco.mosso) { const s = 2.4 / gioco.clientWidth; const lim = st.dove === 'centro' ? Math.PI : .9; st.look.yaw = clamp(st.look.yaw + dx * s, -lim, lim); st.look.pitch = clamp(st.look.pitch + dy * s * .8, -.7, .7); tocco.x = e.clientX; tocco.y = e.clientY; } });
+gioco.addEventListener('pointerup', e => {
+  const tc = tocco; tocco = null; if (!tc || tc.mosso) return;
+  if (st.fase === 'titolo') { audio(); SFX.start(); st.fase = 'scelta'; schermo('scelta'); return; }
+  if (st.fase !== 'gioco' || st.boomT || ora() < st.occupatoFino) return;
+  const r = gioco.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)); ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObjects(BERSAGLI)[0]; if (!hit) return; const n = hit.object.userData.nome;
+  if (n !== st.dove && !(n === 'caldaia' && st.dove === 'vicino')) { SFX.ui(); vai(n); }
+});
+window.addEventListener('keydown', e => { if (st.fase !== 'gioco') return; if (e.key === 'Escape' && st.dove !== 'centro' && ora() >= st.occupatoFino) vai('centro');
+  if (e.key === 'ArrowLeft') st.look.yaw += .15; if (e.key === 'ArrowRight') st.look.yaw -= .15; if (e.key === 'ArrowUp') st.look.pitch += .1; if (e.key === 'ArrowDown') st.look.pitch -= .1; });
+document.querySelectorAll('.carta.bloccata').forEach(c => c.onclick = e => { e.stopPropagation(); SFX.no(); c.classList.remove('trema'); void c.offsetWidth; c.classList.add('trema'); });
+$('cartaFdt').onclick = e => { e.stopPropagation(); SFX.ui(); };
+$('gioca').onclick = e => { e.stopPropagation(); audio(); SFX.start(); inizia(); };
+$('riprova').onclick = e => { e.stopPropagation(); SFX.ui(); ricomincia(); };
+$('chiamaFine').onclick = e => { e.stopPropagation(); st.fase = 'gioco'; chiamaSeproc(); };
+$('rigioca').onclick = e => { e.stopPropagation(); SFX.ui(); ricomincia(); };
+$('suono').onclick = e => { e.stopPropagation(); AU.on = !AU.on; if (AU.master) AU.master.gain.value = AU.on ? .55 : 0; $('suono').textContent = AU.on ? '🔊' : '🔇'; };
+
+function inizia() {
+  st.fase = 'gioco'; schermo(null); st.cam = { da: VISTE.titolo, a: VISTE.centro, t0: ora(), dur: 1.2 }; st.dove = 'centro';
+  dopo(1.0, () => mostraBanner('MISSIONE', 'Scalda la casa')); aggiornaUI(true);
+}
+function ricomincia() {
+  ['acqua', 'scarico', 'ronzio'].forEach(n => volume(n, 0));
+  st = nuovoStato(); manRossa.rotation.y = 0; valvola.rotation.x = 0; caldaia.scale.set(1, 1, 1); inizia();
+}
+
+/* ---------- ciclo principale ---------- */
+let prima = ora();
+function ciclo() {
+  const t = ora(), dt = Math.min(.05, t - prima); prima = t;
+  const da = st.coda.filter(e => t >= e.t); st.coda = st.coda.filter(e => t < e.t); da.forEach(e => e.fn());
+  aggiornaPressione(t, dt);
+  // telecamera
+  let v;
+  if (st.fase === 'titolo' || st.fase === 'scelta') { v = { p: [Math.sin(t * .2) * .6, 2.3, 3.6], yaw: Math.sin(t * .2) * .12 + .05, pitch: -.14, roll: 0, muove: false }; }
+  else v = camAttuale(t);
+  let [px, py, pz] = v.p, roll = v.roll;
+  if (v.muove) { const f = (t - st.cam.t0) * 6.5; py += Math.abs(Math.sin(f)) * .06; roll += Math.sin(f) * .015; if (t - st.ultimoPasso > .48) { st.ultimoPasso = t; SFX.passo(); } }
+  if (st.fase === 'gioco' && !st.boomT) { px += Math.sin(t * 43) * .006; py += Math.sin(t * 51) * .004; }
+  st.scosse = st.scosse.filter(s => t < s.t0 + s.d); let sc = st.scosse.reduce((m, s) => m + impulso(t, s.t0, s.d) * s.amp, 0);
+  if (st.boss.attivo && st.boss.valvola === 'nastro' && !st.boomT) sc += .4 * st.boss.p;
+  px += Math.sin(t * 71) * .05 * sc; py += Math.cos(t * 53) * .05 * sc; roll += Math.sin(t * 37) * .05 * sc;
+  if (!tocco && st.dove !== 'centro') { st.look.yaw *= .97; st.look.pitch *= .97; }
+  cam.position.set(px, py, pz); cam.rotation.set(v.pitch + st.look.pitch, v.yaw + st.look.yaw, roll, 'YXZ'); cam.updateMatrixWorld(true);
+  posaBraccio(t, v); mondo(t, dt);
+  renderer.render(scena, cam); hud(t); aggiornaUI(false);
+  requestAnimationFrame(ciclo);
+}
+await document.fonts.load(`30px ${PF}`).catch(() => {});
+schermo('titolo'); requestAnimationFrame(ciclo);
+
+</script>
+</body>
+</html>

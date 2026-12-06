@@ -1,0 +1,41 @@
+REEL SEPROC – LA STANZA DEI GUASTI · MAPPA: LA CUCINA   (1080×1920, 30 fps, 59 secondi, senza audio)
+Battute proposte in stile "telecronaca di gameplay": cambiatele come volete.
+
+TEMPO          COSA SI VEDE                                                       PROPOSTA DI VOICEOVER
+0:00–0:03.5    Cucina al buio, "LA STANZA DEI GUASTI – MAPPA: LA CUCINA", START    "Nuova mappa: la cucina. Qui al massimo si brucia un uovo, no?"
+0:03.5–0:08    SCEGLI IL PERSONAGGIO: il Fai-da-te, saluta.                       "Personaggio: sempre lui. Coraggio dieci, esperienza uno."
+               Coraggio 10, Esperienza 1, Pazienza 2, attrezzo: nastro adesivo
+0:08.3–0:10    SELEZIONATO!, si entra in prima persona                            "Si parte."
+
+MISSIONE 1/3 – SBLOCCA IL LAVELLO
+0:10–0:12.5    Si guarda intorno, "GLU... GLU..."                                 "Senti che rumore. Il lavello è pieno d'acqua sporca."
+0:12.5–0:15    Va al lavello: acqua grigia, bolle, una forchetta che galleggia    "C'è pure una forchetta che fa il bagno."
+0:15.2–0:18.5  Sturalavandino: "SPINGI! SPINGI!", l'acqua sale                   "Sturalavandino! Spingi… spingi… sta salendo, è un buon segno?"
+0:18.6         SPLASH! Getto d'acqua sporca fino al soffitto                      "SPLASH!"
+0:19–0:20.5    Guarda in su: macchia sul soffitto, gocce che ricadono             "…Ora è sul soffitto. E mi sta cadendo in faccia."
+0:20.6–0:22    MISSIONE FALLITA, −1 vita                                          "Primo cuore."
+
+MISSIONE 2/3 – RIPARA LA PERDITA
+0:22.5–0:25.5  Si accovaccia e apre le ante del mobile sotto il lavello           "Perdita sotto il lavello. Apro e guardo."
+0:25.6–0:27    Guarda il secchio. "SUGGERIMENTO: METTI UN SECCHIO SOTTO"          "Il gioco mi suggerisce un secchio. …Nah."
+0:27–0:28      "(suggerimento ignorato)"                                          "Io sono un professionista."
+0:27.1–0:28.4  Svita la ghiera del sifone                                         "Svito qui… gira… gira…"
+0:28.4         SPLASH! Il sifone cade, l'acqua esce dal mobile e allaga il        "…ecco perché serviva il secchio."
+               pavimento, gocce sullo schermo
+0:30.4–0:32    MISSIONE FALLITA, −1 vita                                          "Secondo cuore. Scarpe bagnate."
+
+MISSIONE 3/3 – SBLOCCA LA LAVASTOVIGLIE
+0:33–0:36.6    Si rialza e va alla lavastoviglie che trema, "LAVAGGIO IN CORSO"   "Ultima vita. La lavastoviglie non scarica. Fammi vedere dentro."
+0:37.4–0:38.4  Tira lo sportello mentre è in funzione                             "Si apre così, no? Anche durante il lavaggio…"
+0:38.4         Lo sportello si apre: esplode la schiuma                           "Quanta schiuma… è bellissima…"
+0:39–0:43      La schiuma riempie la cucina e sale fino alla telecamera           "…è dappertutto. Non vedo niente. Aiuto!"
+0:45           Ultima vita persa                                                  "Bloop."
+
+FINALE
+0:46–0:48.5    GAME OVER sopra la cucina piena di schiuma, "Hai finito le vite."                                   "Game over."
+0:48.5–0:52.4  Menu: la freccia passa da "Riprova da solo" a "Chiama SEPROC"      "Riprovo? No. Chiamo chi sa cosa fa."
+0:52.4–0:59    Schermata SEPROC, 333 759 9212, seproctermica.it                   "Il fai-da-te ha perso. Chiama SEPROC. 333 759 9212."
+
+NOTE
+- Scenetta comica: il personaggio sbaglia apposta. Prima di svitare un sifone va sempre messo un secchio sotto; la lavastoviglie non si apre durante il lavaggio.
+- In fondo allo schermo Instagram mette la didascalia: le scritte importanti stanno più in alto.

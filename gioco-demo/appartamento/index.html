@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>La stanza dei guasti – L'appartamento</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #07080A; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: "Press Start 2P", monospace; color: #fff; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #mirino { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; pointer-events: none; }
+  #mirino::before, #mirino::after { content: ''; position: absolute; background: rgba(255,255,255,.8); }
+  #mirino::before { left: 8px; top: 0; width: 2px; height: 18px; } #mirino::after { top: 8px; left: 0; height: 2px; width: 18px; }
+  #stanza { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); font-size: clamp(14px, 3vw, 26px); color: #D9BF87; text-shadow: 3px 3px 0 #000; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
+  #mappa { position: fixed; right: 12px; top: 12px; width: 150px; height: 128px; image-rendering: pixelated; border: 3px solid rgba(255,255,255,.7); background: rgba(10,12,10,.75); pointer-events: none; }
+  #aiuto { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; background: rgba(0,0,0,.62); padding: 20px; z-index: 5; }
+  #aiuto h1 { margin: 0; font-size: clamp(22px, 5vw, 44px); line-height: 1.4; color: #D9BF87; font-weight: 400; text-shadow: 4px 4px 0 rgba(0,0,0,.7); }
+  #aiuto p { margin: 0; font-size: clamp(10px, 1.8vw, 14px); line-height: 2; max-width: 640px; }
+  #aiuto .tasto { display: inline-block; border: 2px solid #fff; padding: 2px 6px; margin: 0 2px; }
+  #aiuto button { font: inherit; font-size: clamp(12px, 2.4vw, 18px); background: #44513F; color: #fff; border: 4px solid #FFE27A; padding: 14px 26px; cursor: pointer; }
+  .solo-touch { display: none; } body.touch .solo-touch { display: block; } body.touch .solo-pc { display: none; }
+  #joy { position: fixed; left: 26px; bottom: 26px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.12); border: 3px solid rgba(255,255,255,.45); display: none; touch-action: none; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  body.touch #joy { display: block; }
+  #pausa { position: fixed; left: 12px; top: 12px; font-size: 10px; background: rgba(10,12,10,.75); padding: 8px 10px; border: 2px solid rgba(255,255,255,.5); pointer-events: none; line-height: 1.8; }
+  body.touch #pausa { display: none; }
+  @media (max-width: 600px) { #stanza { top: 150px; } #mappa { width: 120px; height: 102px; } }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="mirino"></div>
+<div id="stanza"></div>
+<canvas id="mappa" width="150" height="128"></canvas>
+<div id="pausa">WASD muoviti · MOUSE guarda<br>SHIFT corri · ESC esci</div>
+<div id="joy"><i></i></div>
+<div id="aiuto">
+  <h1>LA STANZA DEI GUASTI<br>L'APPARTAMENTO</h1>
+  <p class="solo-pc">Muoviti con <span class="tasto">W</span><span class="tasto">A</span><span class="tasto">S</span><span class="tasto">D</span> o le frecce, guardati intorno col mouse, <span class="tasto">SHIFT</span> per correre.<br>Ci sono 6 guasti nascosti in casa: cucina, camera, soggiorno e corridoio.</p>
+  <p class="solo-touch">Muoviti col joystick in basso a sinistra, trascina il dito sul resto dello schermo per guardarti intorno.<br>Ci sono 6 guasti nascosti in casa: cucina, camera, soggiorno e corridoio.</p>
+  <button id="via">ENTRA IN CASA</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------- utilità ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(7);
+const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (touch) document.body.classList.add('touch');
+
+/* ---------- texture a pixel ---------- */
+function pix(w, h, disegna, rip) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (rip) t.repeat.set(...rip); return t;
+}
+function rumore(x, w, h, base, v, seme) { const r = rng(seme); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const k = (r() - .5) * v; x.fillStyle = `rgb(${base[0] + k},${base[1] + k},${base[2] + k})`; x.fillRect(i, j, 1, 1); } }
+const TEX = {
+  parquet: () => pix(16, 16, x => { rumore(x, 16, 16, [150, 104, 66], 18, 1); x.fillStyle = 'rgba(60,35,18,.5)'; for (let j = 0; j < 16; j += 4) x.fillRect(0, j, 16, 1); [[3, 0], [11, 4], [6, 8], [14, 12]].forEach(([a, b]) => x.fillRect(a, b, 1, 4)); }),
+  piastrelle: () => pix(16, 16, x => { rumore(x, 16, 16, [214, 210, 198], 10, 2); x.fillStyle = 'rgba(80,80,70,.4)'; x.fillRect(0, 0, 16, 1); x.fillRect(0, 0, 1, 16); x.fillRect(0, 8, 16, 1); x.fillRect(8, 0, 1, 16); x.fillStyle = 'rgba(68,81,63,.35)'; x.fillRect(1, 1, 7, 7); x.fillRect(9, 9, 7, 7); }),
+  cotto: () => pix(16, 16, x => { rumore(x, 16, 16, [168, 96, 70], 16, 3); x.fillStyle = 'rgba(60,30,20,.45)'; x.fillRect(0, 0, 16, 1); x.fillRect(0, 0, 1, 16); x.fillRect(0, 8, 16, 1); x.fillRect(8, 0, 1, 16); }),
+  muro: () => pix(16, 16, x => { rumore(x, 16, 16, [236, 234, 226], 8, 4); }),
+  soffitto: () => pix(16, 16, x => rumore(x, 16, 16, [228, 226, 220], 6, 5)),
+  tappeto: () => pix(8, 8, x => { rumore(x, 8, 8, [170, 60, 48], 14, 6); x.fillStyle = 'rgba(217,191,135,.8)'; x.fillRect(0, 0, 8, 1); x.fillRect(0, 7, 8, 1); x.fillRect(0, 3, 8, 1); }),
+  cielo: () => pix(16, 16, x => { for (let j = 0; j < 16; j++) { x.fillStyle = `rgb(${120 + j * 4},${170 + j * 3},${220 + j})`; x.fillRect(0, j, 16, 1); } x.fillStyle = '#fff'; [[2, 3], [3, 3], [4, 3], [3, 2], [10, 5], [11, 5], [12, 5], [11, 4]].forEach(([a, b]) => x.fillRect(a, b, 1, 1)); x.fillStyle = '#6E8F6A'; x.fillRect(0, 12, 16, 4); x.fillStyle = '#C9B79A'; x.fillRect(3, 10, 4, 6); x.fillRect(10, 9, 5, 7); }),
+};
+
+/* ---------- renderer e scena ---------- */
+const gl = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: false });
+renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scena = new THREE.Scene(); scena.background = new THREE.Color(0x0A0C0A); scena.fog = new THREE.Fog(0x0A0C0A, 9, 18);
+const cam = new THREE.PerspectiveCamera(72, 1, .05, 40); cam.rotation.order = 'YXZ'; scena.add(cam);
+function ridimensiona() { const s = innerWidth > 900 ? 3 : 2.5; renderer.setSize(Math.round(innerWidth / s), Math.round(innerHeight / s), false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', ridimensiona); ridimensiona();
+scena.add(new THREE.HemisphereLight(0xF6F1E4, 0x3A3328, .55));
+
+const lam = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
+const M = { bianco: lam(0xF4F4EE), legno: lam(0xA9804E), legnoScuro: lam(0x6E4E30), salvia: lam(0x44513F), bosco: lam(0x2A3328), ottone: lam(0xA98545), rosso: lam(0xC33222), grigio: lam(0x8A8F92), crema: lam(0xD9C9A8), divano: lam(0x8C9A86), cuscino: lam(0xA3B09D), nero: lam(0x1E1F22), acqua: lam(0x7CC0EC, { transparent: true, opacity: .8 }), ghiaccio: lam(0xBFE4FF) };
+const SOLIDI = []; // scatole che bloccano il passaggio, in pianta: [x1, z1, x2, z2]
+function cubo(w, h, d, m, x, y, z, solido = false) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); scena.add(b);
+  if (solido) SOLIDI.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
+  return b;
+}
+
+/* ---------- la pianta (metri): corridoio al centro, camera e cucina a sinistra, soggiorno a destra ----------
+   x da -6 a 7, z da 0 (fondo) a 10 (porta d'ingresso). Altezza 2,8 m. */
+const ALTO = 2.8, SP = .14;
+const STANZE = [
+  { nome: 'CAMERA DA LETTO', x1: -6, z1: 0, x2: -1, z2: 5, pav: 'parquet', muro: 0xE9E1F0 },
+  { nome: 'CUCINA', x1: -6, z1: 5, x2: -1, z2: 10, pav: 'piastrelle', muro: 0xF1ECD8 },
+  { nome: 'CORRIDOIO', x1: -1, z1: 0, x2: 1, z2: 10, pav: 'cotto', muro: 0xE6E8E0 },
+  { nome: 'SOGGIORNO', x1: 1, z1: 0, x2: 7, z2: 10, pav: 'parquet', muro: 0xDDE6D8 },
+];
+for (const s of STANZE) {
+  const w = s.x2 - s.x1, d = s.z2 - s.z1;
+  const t = TEX[s.pav](); t.repeat.set(w, d);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lam(0xffffff, { map: t })); p.rotation.x = -Math.PI / 2; p.position.set((s.x1 + s.x2) / 2, 0, (s.z1 + s.z2) / 2); scena.add(p);
+}
+{ const t = TEX.soffitto(); t.repeat.set(13, 10); const s = new THREE.Mesh(new THREE.PlaneGeometry(13, 10), lam(0xffffff, { map: t })); s.rotation.x = Math.PI / 2; s.position.set(.5, ALTO, 5); scena.add(s); }
+
+// muri: [asse, posizione, da, a, colore] ; asse 'x' = muro lungo x a z fissa, 'z' = muro lungo z a x fissa
+const texMuro = TEX.muro();
+function muro(asse, pos, a, b, colore, h0 = 0, h1 = ALTO) {
+  const L = b - a, h = h1 - h0; if (L <= 0) return;
+  const t = texMuro.clone(); t.needsUpdate = true; t.repeat.set(L, h);
+  const m = lam(colore, { map: t });
+  const box = asse === 'x' ? new THREE.Mesh(new THREE.BoxGeometry(L, h, SP), m) : new THREE.Mesh(new THREE.BoxGeometry(SP, h, L), m);
+  if (asse === 'x') box.position.set((a + b) / 2, (h0 + h1) / 2, pos); else box.position.set(pos, (h0 + h1) / 2, (a + b) / 2);
+  scena.add(box);
+  if (h0 === 0) SOLIDI.push(asse === 'x' ? [a, pos - SP / 2, b, pos + SP / 2] : [pos - SP / 2, a, pos + SP / 2, b]);
+}
+// muro con aperture (porte): le porte sono [da, a]; sopra la porta un architrave
+function muroConPorte(asse, pos, a, b, porte, colore) {
+  let c = a; for (const [p0, p1] of porte) { muro(asse, pos, c, p0, colore); muro(asse, pos, p0, p1, colore, 2.1); c = p1; } muro(asse, pos, c, b, colore);
+}
+const CM = 0xE2DDD2;
+muro('x', 0, -6, 7, CM); muro('x', 10, -6, -1, CM); muro('x', 10, 1, 7, CM);
+muro('z', -6, 0, 10, CM); muro('z', 7, 0, 10, CM);
+muroConPorte('z', -1, 0, 10, [[2, 3], [7, 8]], CM);     // porte di camera e cucina
+muroConPorte('z', 1, 0, 10, [[4.2, 5.8]], CM);          // apertura del soggiorno
+muro('x', 5, -6, -1, CM);                                // tra camera e cucina
+// porta d'ingresso (chiusa) in fondo al corridoio
+muro('x', 10, -1, 1, CM, 2.15); cubo(1.0, 2.1, .08, M.legnoScuro, 0, 1.05, 9.95, true); cubo(.06, .06, .06, M.ottone, .38, 1.0, 9.88);
+SOLIDI.push([-1, 9.9, 1, 10.1]);
+// stipiti delle porte
+[[-1, 2], [-1, 3], [-1, 7], [-1, 8], [1, 4.2], [1, 5.8]].forEach(([x, z]) => cubo(.2, 2.1, .08, M.legno, x, 1.05, z));
+[[-1, 2.5], [-1, 7.5]].forEach(([x, z]) => cubo(.2, .08, 1.08, M.legno, x, 2.12, z));
+cubo(.2, .08, 1.68, M.legno, 1, 2.12, 5);
+
+// finestre: un vetro col cielo dentro il muro
+function finestra(asse, pos, c, y, w, h, dentro) {
+  const v = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: TEX.cielo() }));
+  if (asse === 'x') { v.position.set(c, y, pos + dentro * (SP / 2 + .005)); if (dentro < 0) v.rotation.y = Math.PI; }
+  else { v.position.set(pos + dentro * (SP / 2 + .005), y, c); v.rotation.y = dentro > 0 ? Math.PI / 2 : -Math.PI / 2; }
+  scena.add(v);
+  const tel = (lw, lh, dx, dy) => { const b = asse === 'x' ? cubo(lw, lh, .08, M.bianco, c + dx, y + dy, pos + dentro * .09) : cubo(.08, lh, lw, M.bianco, pos + dentro * .09, y + dy, c + dx); return b; };
+  tel(w + .12, .08, 0, h / 2); tel(w + .12, .08, 0, -h / 2); tel(.08, h, -w / 2, 0); tel(.08, h, w / 2, 0); tel(.05, h, 0, 0);
+}
+finestra('x', 0, -3.5, 1.6, 1.4, 1.1, 1);    // camera
+finestra('z', -6, 8.6, 1.7, 1.0, .9, 1);     // cucina
+finestra('z', 7, 7.0, 1.6, 1.8, 1.2, -1);    // soggiorno
+
+/* ---------- luci delle stanze ---------- */
+function plafoniera(x, z, intensita, colore = 0xFFE2B0) {
+  const l = new THREE.PointLight(colore, intensita, 9, 1.4); l.position.set(x, ALTO - .35, z); scena.add(l);
+  cubo(.02, .3, .02, M.nero, x, ALTO - .15, z);
+  const lamp = cubo(.42, .16, .42, lam(0x44513F), x, ALTO - .32, z);
+  const bulbo = cubo(.12, .1, .12, new THREE.MeshBasicMaterial({ color: 0xFFF2C8 }), x, ALTO - .44, z);
+  return { l, bulbo, base: intensita };
+}
+const LUCI = { camera: plafoniera(-3.5, 2.5, 4.5), cucina: plafoniera(-3.5, 7.5, 5), corridoio1: plafoniera(0, 3, 2.6), corridoio2: plafoniera(0, 8, 2.6), soggiorno1: plafoniera(4, 3, 4.5), soggiorno2: plafoniera(4, 7.5, 4.5) };
+
+/* ---------- arredamento e i 6 guasti ---------- */
+const GUASTI = [];
+// CUCINA: lavandino che non scarica, caldaia che perde
+cubo(.62, .9, 4.0, M.salvia, -5.69, .45, 7.4, true); cubo(.66, .05, 4.04, lam(0xC9C3B4), -5.68, .92, 7.4);           // mobili e piano
+cubo(.5, .02, .7, lam(0x3A3F44), -5.66, .945, 7.4);                                                                  // vasca
+const acquaLav = cubo(.46, .02, .66, M.acqua, -5.66, .95, 7.4);                                                     // acqua ferma nella vasca
+cubo(.05, .32, .05, lam(0xC8D0D4), -5.9, 1.1, 7.4); cubo(.28, .05, .05, lam(0xC8D0D4), -5.77, 1.25, 7.4);           // rubinetto
+cubo(.62, 1.9, .7, lam(0xD8DCD6), -5.69, .95, 9.55, true);                                                           // frigo
+cubo(1.2, .05, .8, M.legno, -3.2, .75, 7.6, true); [[-.55, -.35], [.55, -.35], [-.55, .35], [.55, .35]].forEach(([a, b]) => cubo(.05, .72, .05, M.legnoScuro, -3.2 + a, .36, 7.6 + b));
+[[-3.2, 6.9], [-3.2, 8.3]].forEach(([x, z]) => { cubo(.42, .05, .42, M.legnoScuro, x, .45, z, true); cubo(.42, .45, .05, M.legnoScuro, x, .7, z + (z < 7.6 ? -.2 : .2)); });
+const caldaia = new THREE.Group(); caldaia.position.set(-2.2, 1.85, 9.78); scena.add(caldaia);
+{ const c = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); caldaia.add(b); return b; };
+  c(.7, .9, .32, M.bianco, 0, 0, 0); c(.7, .18, .34, lam(0xE6E8E2), 0, -.36, 0); c(.18, .07, .01, new THREE.MeshBasicMaterial({ color: 0xFF4433 }), -.15, -.36, -.18);
+  [-.2, -.07, .07, .2].forEach(dx => c(.04, .55, .04, M.ottone, dx, -.72, 0)); }
+SOLIDI.push([-2.6, 9.6, -1.8, 10]);
+const pozzaCaldaia = cubo(.7, .01, .5, M.acqua, -2.15, .006, 9.55);
+// CAMERA DA LETTO: la luce che sfarfalla (la plafoniera della camera)
+cubo(1.7, .45, 2.1, M.legno, -5.1, .22, 2.5, true); cubo(1.6, .2, 2.0, M.bianco, -5.1, .55, 2.5); cubo(1.64, .07, 1.3, lam(0x7A8FB0), -5.1, .67, 2.85); cubo(.1, 1.0, 1.7, M.legnoScuro, -5.95, .7, 2.5);
+[[-5.6, 1.7], [-4.6, 1.7]].forEach(([x, z]) => cubo(.6, .14, .32, M.bianco, x, .72, z));
+[[-5.6, .95], [-5.6, 4.05]].forEach(([x, z]) => cubo(.45, .5, .45, M.legnoScuro, x, .25, z, true));
+cubo(1.8, 2.2, .6, M.legno, -2.3, 1.1, 4.62, true); cubo(.02, 2.0, .01, M.legnoScuro, -2.3, 1.1, 4.31);
+cubo(2.0, .02, 1.4, lam(0xffffff, { map: TEX.tappeto() }), -3.6, .012, 2.6);
+// SOGGIORNO: condizionatore che gocciola, termosifone freddo
+cubo(2.4, .45, .9, M.divano, 4, .3, 5.0, true); cubo(2.4, .6, .25, M.divano, 4, .75, 4.6); [[2.9, 5.0], [5.1, 5.0]].forEach(([x, z]) => cubo(.25, .55, .9, M.divano, x, .5, z));
+[3.4, 4.6].forEach(x => cubo(1.0, .15, .7, M.cuscino, x, .6, 5.05));
+cubo(1.2, .08, .6, M.legno, 4, .42, 6.6, true); cubo(2.6, .02, 1.8, lam(0xffffff, { map: TEX.tappeto() }), 4, .012, 6.6);
+cubo(1.8, .5, .45, M.legnoScuro, 4, .25, 9.7, true); cubo(1.3, .75, .06, M.nero, 4, .95, 9.85);                    // mobile e TV
+cubo(.45, 2.0, 1.0, M.legno, 6.7, 1.0, 1.6, true);                                                                    // libreria
+for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) cubo(.25, .3, .12, lam([0xC33222, 0x44513F, 0xD9BF87, 0x3B6FB6, 0xA98545][(i + j) % 5]), 6.55, .35 + j * .45, 1.2 + i * .15);
+cubo(.35, .35, .35, M.legnoScuro, 1.6, .18, .5, true); [[0, .55, .5], [.1, .85, .35], [-.08, 1.05, .28]].forEach(([a, y, w]) => cubo(w, .3, w, lam(0x2F6A3A), 1.6 + a, y, .5));
+const condiz = new THREE.Group(); condiz.position.set(4, 2.35, .18); scena.add(condiz);
+{ const c = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); condiz.add(b); return b; };
+  c(1.0, .3, .22, M.bianco, 0, 0, 0); c(.9, .04, .05, lam(0xDDDDD6), 0, -.13, .1); c(.1, .03, .01, new THREE.MeshBasicMaterial({ color: 0x55E08A }), .38, .08, .115); }
+const secchio = cubo(.3, .3, .3, lam(0x3B6FB6), 4, .15, .55, true);
+const termosifone = []; for (let i = 0; i < 9; i++) termosifone.push(cubo(.12, .75, .2, M.ghiaccio, 6.85, .5, 6.45 + i * .14));
+SOLIDI.push([6.7, 6.35, 7, 7.65]);
+// CORRIDOIO: il salvavita che scatta (quadro elettrico vicino all'ingresso)
+cubo(.08, .5, .4, M.grigio, .95, 1.55, 8.6); const leva = cubo(.05, .08, .05, M.nero, .9, 1.48, 8.55);
+const ledQuadro = cubo(.02, .03, .03, new THREE.MeshBasicMaterial({ color: 0xFF3322 }), .9, 1.68, 8.75);
+cubo(.4, .9, 1.0, M.legno, -.78, .45, 9.2, true); // scarpiera
+cubo(.06, 1.8, .06, M.legnoScuro, .75, .9, 9.6); cubo(.3, .04, .3, M.legnoScuro, .75, 1.8, 9.6); // appendiabiti
+cubo(.5, .02, 3.0, lam(0xffffff, { map: TEX.tappeto() }), 0, .012, 5);
+
+GUASTI.push(
+  { id: 'caldaia', nome: 'La caldaia perde', stanza: 'CUCINA', x: -2.2, z: 9.6 },
+  { id: 'lavandino', nome: 'Il lavandino non scarica', stanza: 'CUCINA', x: -5.6, z: 7.4 },
+  { id: 'luce', nome: 'La luce sfarfalla', stanza: 'CAMERA DA LETTO', x: -3.5, z: 2.5 },
+  { id: 'condizionatore', nome: 'Il condizionatore gocciola', stanza: 'SOGGIORNO', x: 4, z: .3 },
+  { id: 'termosifone', nome: 'Il termosifone è freddo', stanza: 'SOGGIORNO', x: 6.8, z: 7.0 },
+  { id: 'salvavita', nome: 'Il salvavita scatta', stanza: 'CORRIDOIO', x: .9, z: 8.6 },
+);
+
+/* ---------- particelle: gocce e brina ---------- */
+const gocceIM = new THREE.InstancedMesh(new THREE.BoxGeometry(.035, .035, .035), new THREE.MeshBasicMaterial({ color: 0x8FD0F0 }), 40); scena.add(gocceIM);
+const brinaIM = new THREE.InstancedMesh(new THREE.BoxGeometry(.03, .03, .03), new THREE.MeshBasicMaterial({ color: 0xF2FAFF }), 30); scena.add(brinaIM);
+const bolleIM = new THREE.InstancedMesh(new THREE.BoxGeometry(.03, .03, .03), new THREE.MeshBasicMaterial({ color: 0xDDF2FF }), 12); scena.add(bolleIM);
+const dm = new THREE.Object3D();
+function particelle(t) {
+  let n = 0;
+  const goccia = (x, y0, y1, z, fase, v = 1) => { const k = ((t * v + fase) % 1); dm.position.set(x, y0 - (y0 - y1) * k * k, z); dm.updateMatrix(); gocceIM.setMatrixAt(n++, dm.matrix); };
+  for (let i = 0; i < 4; i++) goccia(-2.08 + (i % 2) * .05, 1.1, .02, 9.72, i / 4, .9);       // caldaia
+  for (let i = 0; i < 5; i++) goccia(3.7 + i * .15, 2.2, .3, .3, i / 5 + .13, .8);              // condizionatore
+  gocceIM.count = n; gocceIM.instanceMatrix.needsUpdate = true;
+  n = 0; for (let i = 0; i < 30; i++) { const r = rng(i * 13 + 1); dm.position.set(6.75, .15 + r() * .75, 6.4 + r() * 1.3); dm.scale.setScalar(.6 + .6 * Math.abs(Math.sin(t * 1.3 + i))); dm.updateMatrix(); brinaIM.setMatrixAt(n++, dm.matrix); } dm.scale.setScalar(1);
+  brinaIM.count = n; brinaIM.instanceMatrix.needsUpdate = true;
+  n = 0; for (let i = 0; i < 12; i++) { const k = (t * .5 + i / 12) % 1, r = rng(i * 7 + 3); dm.position.set(-5.66 + (r() - .5) * .4, .96 + Math.sin(k * Math.PI) * .03, 7.4 + (r() - .5) * .55); dm.updateMatrix(); bolleIM.setMatrixAt(n++, dm.matrix); }
+  bolleIM.count = n; bolleIM.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- il giocatore ---------- */
+const P = { x: 0, z: 8.8, yaw: 0, pitch: -.05, r: .28, occhi: 1.62, passo: 0 };
+const tasti = {};
+addEventListener('keydown', e => { tasti[e.code] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
+addEventListener('keyup', e => { tasti[e.code] = false; });
+// mouse: blocco del puntatore (computer); se non si può, si trascina
+let bloccato = false;
+document.addEventListener('pointerlockchange', () => { bloccato = document.pointerLockElement === gl; });
+addEventListener('mousemove', e => { if (bloccato) { P.yaw -= e.movementX * .0024; P.pitch = clamp(P.pitch - e.movementY * .0022, -1.2, 1.2); } });
+// trascinamento (touch e mouse senza blocco) e joystick
+const joy = document.getElementById('joy'), pomo = joy.querySelector('i');
+const J = { id: null, cx: 0, cy: 0, x: 0, y: 0 }, guarda = new Map();
+gl.addEventListener('pointerdown', e => {
+  if (!avviato) return;
+  if (!touch && !bloccato && gl.requestPointerLock) { gl.requestPointerLock(); return; }
+  guarda.set(e.pointerId, { x: e.clientX, y: e.clientY }); gl.setPointerCapture(e.pointerId);
+});
+gl.addEventListener('pointermove', e => { const g = guarda.get(e.pointerId); if (!g || bloccato) return; P.yaw -= (e.clientX - g.x) * .005; P.pitch = clamp(P.pitch - (e.clientY - g.y) * .004, -1.2, 1.2); g.x = e.clientX; g.y = e.clientY; });
+['pointerup', 'pointercancel'].forEach(t => gl.addEventListener(t, e => guarda.delete(e.pointerId)));
+joy.addEventListener('pointerdown', e => { const r = joy.getBoundingClientRect(); J.id = e.pointerId; J.cx = r.left + r.width / 2; J.cy = r.top + r.height / 2; joy.setPointerCapture(e.pointerId); muoviJoy(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === J.id) muoviJoy(e); });
+['pointerup', 'pointercancel'].forEach(t => joy.addEventListener(t, e => { if (e.pointerId !== J.id) return; J.id = null; J.x = J.y = 0; pomo.style.transform = ''; }));
+function muoviJoy(e) { let dx = e.clientX - J.cx, dy = e.clientY - J.cy; const d = Math.hypot(dx, dy), max = 50; if (d > max) { dx *= max / d; dy *= max / d; } J.x = dx / max; J.y = dy / max; pomo.style.transform = `translate(${dx}px, ${dy}px)`; }
+
+// collisioni: cerchio del giocatore contro le scatole in pianta, un asse alla volta
+function libero(x, z) { for (const [a, b, c, d] of SOLIDI) { const qx = clamp(x, a, c), qz = clamp(z, b, d); if ((x - qx) ** 2 + (z - qz) ** 2 < P.r * P.r) return false; } return true; }
+function muovi(dt) {
+  let av = 0, la = 0;
+  if (tasti.KeyW || tasti.ArrowUp) av += 1; if (tasti.KeyS || tasti.ArrowDown) av -= 1;
+  if (tasti.KeyD) la += 1; if (tasti.KeyA) la -= 1;
+  if (tasti.ArrowLeft) P.yaw += 2.2 * dt; if (tasti.ArrowRight) P.yaw -= 2.2 * dt;
+  if (J.id !== null) { av -= J.y; la += J.x; }
+  const lung = Math.hypot(av, la); if (lung > 1) { av /= lung; la /= lung; }
+  const vel = (tasti.ShiftLeft || tasti.ShiftRight ? 4.2 : 2.5) * dt;
+  const sx = -Math.sin(P.yaw), sz = -Math.cos(P.yaw), dx = (sx * av - sz * la) * vel, dz = (sz * av + sx * la) * vel;
+  if (libero(P.x + dx, P.z)) P.x += dx; if (libero(P.x, P.z + dz)) P.z += dz;
+  const muove = Math.hypot(dx, dz) > .0001; if (muove) P.passo += Math.hypot(dx, dz) * 3.2;
+  return muove;
+}
+
+/* ---------- minimappa e nome della stanza ---------- */
+const mappa = document.getElementById('mappa'), mx = mappa.getContext('2d');
+const MX = v => 8 + (v + 6) * 10.3, MZ = v => 8 + v * 11.2;
+function disegnaMappa() {
+  mx.clearRect(0, 0, 150, 128);
+  for (const s of STANZE) { mx.fillStyle = s.nome === 'CORRIDOIO' ? '#5A4A3C' : '#3B4636'; mx.fillRect(MX(s.x1), MZ(s.z1), (s.x2 - s.x1) * 10.3, (s.z2 - s.z1) * 11.2); mx.strokeStyle = '#D9BF87'; mx.lineWidth = 1; mx.strokeRect(MX(s.x1) + .5, MZ(s.z1) + .5, (s.x2 - s.x1) * 10.3 - 1, (s.z2 - s.z1) * 11.2 - 1); }
+  // porte
+  mx.fillStyle = '#5A4A3C'; [[-1, 2, 3], [-1, 7, 8], [1, 4.2, 5.8]].forEach(([x, a, b]) => mx.fillRect(MX(x) - 2, MZ(a), 4, (b - a) * 11.2));
+  for (const g of GUASTI) { mx.fillStyle = Math.floor(performance.now() / 400) % 2 ? '#FF5A45' : '#FFE27A'; mx.fillRect(MX(g.x) - 2, MZ(g.z) - 2, 5, 5); }
+  const px = MX(P.x), pz = MZ(P.z); mx.fillStyle = '#fff'; mx.beginPath(); mx.moveTo(px - Math.sin(P.yaw) * 7, pz - Math.cos(P.yaw) * 7); mx.lineTo(px + Math.cos(P.yaw) * 3.5, pz - Math.sin(P.yaw) * 3.5); mx.lineTo(px - Math.cos(P.yaw) * 3.5, pz + Math.sin(P.yaw) * 3.5); mx.fill();
+}
+const etichetta = document.getElementById('stanza'); let stanzaOra = '', etTimer = 0;
+function controllaStanza() {
+  const s = STANZE.find(s => P.x >= s.x1 && P.x < s.x2 && P.z >= s.z1 && P.z < s.z2);
+  const nome = s ? s.nome : ''; if (nome && nome !== stanzaOra) { stanzaOra = nome; etichetta.textContent = nome; etichetta.style.opacity = 1; clearTimeout(etTimer); etTimer = setTimeout(() => { etichetta.style.opacity = 0; }, 1800); }
+}
+
+/* ---------- il ciclo ---------- */
+let avviato = false, prima = performance.now();
+document.getElementById('via').onclick = () => { avviato = true; document.getElementById('aiuto').style.display = 'none'; if (!touch && gl.requestPointerLock) gl.requestPointerLock(); };
+function sfarfallio(t) { const c = t % 2.3; return c < .55 ? (Math.sin(c * 64) * Math.sin(c * 19) > 0 ? 1 : .12) : 1; }
+function ciclo(ora) {
+  const dt = Math.min(.05, (ora - prima) / 1000); prima = ora; const t = ora / 1000;
+  const muove = avviato ? muovi(dt) : false;
+  if (!avviato) P.yaw = Math.sin(t * .15) * .5;
+  const bob = muove ? Math.abs(Math.sin(P.passo * Math.PI)) * .045 : 0;
+  cam.position.set(P.x, P.occhi + bob, P.z); cam.rotation.set(P.pitch, P.yaw, 0);
+  // la luce della camera sfarfalla
+  const f = sfarfallio(t); LUCI.camera.l.intensity = LUCI.camera.base * f; LUCI.camera.bulbo.material.color.setHex(f > .5 ? 0xFFF2C8 : 0x554C30);
+  ledQuadro.material.color.setHex(Math.floor(t * 2) % 2 ? 0xFF3322 : 0x441010);
+  acquaLav.position.y = .95 + Math.sin(t * 2) * .003;
+  particelle(t);
+  renderer.render(scena, cam);
+  disegnaMappa(); controllaStanza();
+  requestAnimationFrame(ciclo);
+}
+requestAnimationFrame(ciclo);
+window.__P = P; window.__gioco = { cam, scena, SOLIDI, GUASTI, muovi, tasti };
+</script>
+</body>
+</html>

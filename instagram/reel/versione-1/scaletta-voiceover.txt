@@ -1,0 +1,46 @@
+REEL SEPROC – "IL FAI-DA-TE"   (1080×1920, 30 fps, 64 secondi, senza audio)
+Scaletta con i tempi e una proposta di voiceover in stile "telecronaca di gameplay".
+Le battute sono solo un'idea: cambiatele come volete.
+
+TEMPO        COSA SI VEDE                                                      PROPOSTA DI VOICEOVER
+0:00–0:04    Titolo "LA STANZA DEI GUASTI – un gioco SEPROC", "PREMI START"     "Ok ragazzi, oggi proviamo un nuovo gioco... La stanza dei guasti. Facile, no?"
+0:04–0:06    Spunta il personaggio "IL FAI-DA-TE" e saluta                      "Ecco il nostro eroe. Zero esperienza, tantissima fiducia."
+
+MISSIONE 1 – LA CALDAIA
+0:06–0:09    Cammina verso la caldaia che gocciola                              "Prima missione: la caldaia perde. Easy."
+0:09–0:10    Guarda in alto, "?"                                                "Mmh... da dove esce l'acqua?"
+0:10–0:13    Prende il nastro adesivo e lo avvolge sul tubo                     "Nastro adesivo. Il miglior amico dell'idraulico... dilettante."
+0:13–0:15    Getto d'acqua in faccia, si agita                                  "No no no no no—"
+0:15–0:18    Scivola e cade, MISSIONE FALLITA, perde un cuore                   "...e giù. Primo cuore andato."
+0:18–0:19.5  Si rialza e si scrolla l'acqua                                     "Tranquilli, ho la situazione sotto controllo."
+
+MISSIONE 2 – LA LUCE
+0:19.5–0:22  Va sotto la lampada che sfarfalla                                 "Missione due: la luce che fa la discoteca."
+0:23–0:25.5  Due salti con la lampadina in mano: non ci arriva                 "Salto... salto... è troppo in alto, chi l'ha montata?!"
+0:25.5–0:27  Prende la chiave inglese e la lancia                               "Piano B: lancio strategico."
+0:27–0:28    Colpisce la lampadina: scintille, la luce si spegne               "Centrato! ...ah, no."
+0:27.6–0:30  La chiave gli ricade in testa, stelline, MISSIONE FALLITA          "Ahia. Secondo cuore. Si vede che la gravità esiste."
+
+MISSIONE 3 – IL SALVAVITA
+0:31–0:34    Cammina verso il quadro elettrico                                  "Missione tre: è saltata la corrente. Rialzo la levetta e via."
+0:34–0:35.5  Rialza il salvavita, la stanza si illumina                         "Visto? Facilissimo—"
+0:35.5–0:36.5 SCOSSA: lampi, il cappello vola via                              "BZZZZZT!"
+0:36.5–0:39  Tutto annerito, fumo dalla testa, MISSIONE FALLITA                 "Terzo cuore. Mi sento... croccante."
+
+MISSIONE 4 – IL LAVANDINO
+0:40–0:43    Cammina verso il lavandino otturato                                "Ultima missione. Lavandino otturato. Questa la so fare."
+0:43–0:46.5  Usa lo sturalavandino, bolle                                       "Spingi... spingi... si sta sbloccando!"
+0:46.5–0:49.5 GEYSER d'acqua fino al soffitto, cade seduto fradicio            "...si è sbloccato TUTTO."
+0:48–0:50    MISSIONE FALLITA, ultimo cuore                                     "E con questo, zero cuori."
+
+FINALE
+0:50.5–0:53.5 GAME OVER, il personaggio seduto e triste                          "Game over. Il fai-da-te ha perso."
+0:53.5–0:57.5 Menu: "Riprova da solo" / "Chiama SEPROC": la freccia scende       "Riprovo? ...No. Questa volta facciamo la scelta giusta."
+              su "Chiama SEPROC" e lo seleziona
+0:58–1:04    Schermata finale: SEPROC, "Il fai-da-te ha perso. Chiama chi       "Caldaie, luce, corrente, scarichi: chiama SEPROC. 333 759 9212."
+             vince.", 333 759 9212, seproctermica.it
+
+NOTE
+- Il video non ha audio: il voiceover e una musichetta in stile videogioco si aggiungono dopo (anche dall'editor di Instagram).
+- Per i Reel, Instagram copre il fondo dello schermo con la didascalia: le scritte importanti stanno più in alto.
+- I consigli tecnici veri sono nel carosello e sul sito; qui il personaggio sbaglia apposta. Non usare il nastro adesivo sui tubi della caldaia!

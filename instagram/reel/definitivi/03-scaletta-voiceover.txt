@@ -1,0 +1,39 @@
+REEL SEPROC – LA STANZA DEI GUASTI · MAPPA: LA CAMERA   (1080×1920, 30 fps, 59 secondi, senza audio)
+Estate, caldo torrido. In alto un termometro che sale da 34 a 45 gradi. Battute proposte in stile "telecronaca di gameplay": cambiatele come volete.
+
+TEMPO          COSA SI VEDE                                                       PROPOSTA DI VOICEOVER
+0:00–0:03.5    Camera da letto, sole che entra dalla finestra,                    "Nuova mappa: la camera. Fuori ci sono quaranta gradi."
+               "LA STANZA DEI GUASTI – MAPPA: LA CAMERA", START
+0:03.5–0:08    SCEGLI IL PERSONAGGIO: il Fai-da-te, saluta                        "Personaggio: sempre lui. Coraggio dieci, esperienza uno."
+0:08.3–0:10    SELEZIONATO!, si entra in prima persona                            "Andiamo."
+
+MISSIONE 1/3 – ACCENDI LA LAMPADA
+0:10–0:12.5    Si guarda intorno: finestra col sole a picco, l'abat-jour sfarfalla "Che caldo... E la lampada sul comodino fa la discoteca."
+0:12.5–0:15    Va al comodino                                                     "Facile."
+0:15–0:17      Preme l'interruttore: CLICK, CLICK, CLICK, continua a sfarfallare  "Click. Click. Click. …Continua."
+0:17.2–0:17.7  Allunga la mano e tocca la lampada                                 "E dai, la sistemo con le mani."
+0:17.7–0:18.7  ZAP! Scintille, la lampada si spegne, la mano resta annerita       "ZAP!"
+0:20.6–0:22    MISSIONE FALLITA, −1 vita, il termometro sale a 35                 "Primo cuore. E fa sempre più caldo."
+
+MISSIONE 2/3 – RIPARA LA PRESA
+0:22.5–0:25.5  Gira attorno al letto, si accovaccia: la presa penzola dal muro    "La presa penzola dal muro coi fili di fuori. Bello."
+0:25.6–0:27.2  La rimette a posto con due strisce di nastro adesivo               "La presa penzola. Nastro adesivo, a X: professionale."
+0:27.4–0:28.4  Ci attacca la spina del ventilatore                                "Ora ci attacco il ventilatore e finalmente un po' d'aria…"
+0:28.4         BZZZT! Scintille, fumo, muro annerito, il ventilatore si ferma     "BZZZT!"
+0:30.4–0:32    MISSIONE FALLITA, −1 vita, 36 gradi                                "Secondo cuore. Niente ventilatore."
+
+MISSIONE 3/3 – RINFRESCA LA STANZA
+0:32.6–0:36    Si rialza, prende il telecomando e punta il condizionatore         "Ultima vita. Resta solo il condizionatore."
+0:35.6–0:38.2  BIP! 16, BIP! 16, BIP! 16... esce aria rossa e calda               "Sedici gradi. Sedici! Sedici!! …Ma è aria calda?!"
+0:38.6–0:44.5  Il condizionatore comincia a fumare; il fumo riempie la stanza    "Perché fuma? …Non vedo niente. *coff coff*"
+               e copre la vista, lui agita la mano, il termometro sale a 45
+0:45           Ultima vita persa                                                  "Ultimo cuore."
+
+FINALE
+0:46–0:48.5    GAME OVER sopra la stanza piena di fumo, "Hai finito le vite."                                   "Game over."
+0:48.5–0:52.4  Menu: la freccia passa da "Riprova da solo" a "Chiama SEPROC"      "Riprovo da solo? Con questo caldo? No."
+0:52.4–0:59    Schermata SEPROC, 333 759 9212, seproctermica.it                   "Il fai-da-te ha perso. Chiama SEPROC. 333 759 9212."
+
+NOTE
+- Scenetta comica: il personaggio sbaglia apposta. Una presa che penzola o fa scintille non va toccata: si stacca la corrente e si chiama un elettricista.
+- Il reel funziona meglio pubblicato d'estate.

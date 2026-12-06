@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Generatore immagini Facebook SEPROC</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#222;color:#ddd;font:13px sans-serif;padding:12px}canvas{display:block;margin:10px 0;max-width:100%;background:#fff}</style>
+</head>
+<body>
+<div id="stato">Preparo…</div>
+<canvas id="logo" width="720" height="720"></canvas>
+<canvas id="copertina" width="1640" height="624"></canvas>
+<script>
+const C = { carta: '#EDF0EA', foglio: '#F8F9F5', salvia: '#44513F', bosco: '#2A3328', ottone: '#A98545', ottoneChiaro: '#D9BF87', rosso: '#C33222' };
+function arch(x, peso, px) { x.font = `${peso} ${px}px Archivo`; try { x.fontStretch = 'expanded'; } catch (e) {} }
+function lato(x, peso, px) { try { x.fontStretch = 'normal'; } catch (e) {} x.font = `${peso} ${px}px Lato`; }
+// il manometro del marchio: zona rossa ai lati, lancetta, scala 0-4 bar
+function manometro(x, cx, cy, r, { scala = true, ago = 1.3 } = {}) {
+  const ang = v => (-135 + v / 4 * 270) * Math.PI / 180, pt = (v, rr) => [cx + rr * Math.sin(ang(v)), cy - rr * Math.cos(ang(v))];
+  x.fillStyle = C.ottone; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  x.fillStyle = C.ottoneChiaro; x.beginPath(); x.arc(cx, cy, r * .955, 0, 7); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r * .9, 0, 7); x.fill();
+  const arco = (v0, v1, col) => { x.strokeStyle = col; x.lineWidth = r * .07; x.beginPath(); x.arc(cx, cy, r * .76, ang(v0) - Math.PI / 2, ang(v1) - Math.PI / 2); x.stroke(); };
+  arco(0, 1, C.rosso); arco(1, 1.5, C.salvia); arco(3, 4, C.rosso);
+  if (scala) {
+    for (let v = 0; v <= 4.001; v += .2) { const lungo = Math.abs(v - Math.round(v)) < .01; const [a, b] = pt(v, r * (lungo ? .62 : .67)), [c, d] = pt(v, r * .71); x.strokeStyle = C.bosco; x.lineWidth = lungo ? r * .022 : r * .01; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }
+    arch(x, 800, r * .16); x.fillStyle = C.bosco; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let v = 0; v <= 4; v++) { const [a, b] = pt(v, r * .5); x.fillText(String(v), a, b); }
+    arch(x, 700, r * .07); x.fillStyle = C.salvia; x.fillText('SEPROC', cx, cy - r * .32); arch(x, 700, r * .1); x.fillStyle = C.bosco; x.fillText('bar', cx, cy + r * .4);
+  }
+  const [ax, ay] = pt(ago, r * .66), [bx, by] = pt(ago + 2, r * .14);
+  x.strokeStyle = C.bosco; x.lineCap = 'round'; x.lineWidth = r * .055; x.beginPath(); x.moveTo(bx, by); x.lineTo(ax, ay); x.stroke();
+  x.fillStyle = C.ottone; x.beginPath(); x.arc(cx, cy, r * .085, 0, 7); x.fill(); x.fillStyle = C.bosco; x.beginPath(); x.arc(cx, cy, r * .03, 0, 7); x.fill();
+}
+function invia(nome, cv) { return fetch('/', { method: 'POST', body: JSON.stringify({ nome, png: cv.toDataURL('image/png') }) }); }
+
+async function via() {
+  await document.fonts.load('800 60px Archivo'); await document.fonts.load('700 30px Lato'); await document.fonts.load('400 30px Lato');
+  // LOGO 720×720: Facebook lo taglia a cerchio, quindi tutto sta dentro il cerchio centrale
+  { const cv = document.getElementById('logo'), x = cv.getContext('2d'), W = 720;
+    x.fillStyle = C.carta; x.fillRect(0, 0, W, W);
+    x.fillStyle = C.foglio; x.beginPath(); x.arc(360, 360, 340, 0, 7); x.fill();
+    manometro(x, 360, 262, 150, { scala: false, ago: 1.25 });
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = C.salvia; arch(x, 800, 112); x.fillText('SEPROC', 360, 530);
+    x.fillStyle = C.ottone; x.fillRect(250, 556, 220, 5);
+    x.fillStyle = C.salvia; lato(x, 700, 27); x.letterSpacing = '4px'; x.fillText('IMPIANTI E MANUTENZIONI', 362, 604); x.letterSpacing = '0px';
+    await invia('logo-720', cv); }
+  // COPERTINA 1640×624: contenuto importante nella fascia centrale (il telefono taglia i lati)
+  { const cv = document.getElementById('copertina'), x = cv.getContext('2d'), W = 1640, H = 624;
+    x.fillStyle = C.carta; x.fillRect(0, 0, W, H);
+    // onda verde in basso con filetto ottone, come sul sito
+    x.fillStyle = C.salvia; x.beginPath(); x.moveTo(0, 520); x.bezierCurveTo(420, 600, 900, 520, 1240, 470); x.bezierCurveTo(1440, 440, 1560, 450, W, 460); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+    x.strokeStyle = C.ottone; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 500); x.bezierCurveTo(420, 580, 900, 500, 1240, 450); x.bezierCurveTo(1440, 420, 1560, 430, W, 440); x.stroke();
+    const X0 = 300;
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = C.ottone; arch(x, 700, 26); x.fillText('IMPIANTI E MANUTENZIONI · ROMA', X0, 128);
+    x.fillStyle = C.bosco; arch(x, 800, 76); x.fillText('Caldaie, climatizzatori', X0, 220); x.fillText('e impianti. A Roma.', X0, 308);
+    x.fillStyle = C.salvia; lato(x, 400, 30); x.fillText('Un solo numero per tutto: chiama o scrivi su WhatsApp.', X0, 366);
+    // pulsante col numero
+    arch(x, 800, 44); const t = '333 759 9212', tw = x.measureText(t).width;
+    x.fillStyle = C.rosso; x.beginPath(); x.roundRect(X0, 398, tw + 80, 84, 42); x.fill(); x.fillStyle = '#fff'; x.fillText(t, X0 + 40, 455);
+    x.fillStyle = C.bosco; arch(x, 700, 30); x.fillText('seproctermica.it', X0 + tw + 120, 452);
+    manometro(x, 1330, 250, 190, { scala: true, ago: 1.3 });
+    await invia('copertina-1640x624', cv); }
+  document.getElementById('stato').textContent = 'Fatto'; window.__fatto = true;
+}
+via();
+</script>
+</body>
+</html>

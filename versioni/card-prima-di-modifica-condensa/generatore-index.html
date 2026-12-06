@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Generatore card SEPROC</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #ddd; font: 14px sans-serif; }
+  #c3 { display: block; width: 1080px; height: 700px; }
+  #strato { position: absolute; left: 0; top: 0; width: 1080px; height: 700px; pointer-events: none; visibility: hidden; }
+  #anteprima { width: 360px; display: block; margin: 10px; }
+  #stato { margin: 10px; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div style="position:relative"><canvas id="c3"></canvas><div id="strato"></div></div>
+<p id="stato">Preparo…</p>
+<canvas id="card" width="1080" height="1350" style="display:none"></canvas>
+<img id="anteprima" alt="">
+<script type="module">
+import * as S from './stanza3d.js';
+
+const C = { carta: '#EDF0EA', foglio: '#F8F9F5', salvia: '#44513F', bosco: '#2A3328', ottone: '#A98545', ottoneChiaro: '#D9BF87', rosso: '#C33222' };
+const W = 1080, H = 1350;
+
+const CARTE = [
+  { nome: '01-copertina', guasto: -1 },
+  { nome: '02-caldaia', guasto: 0, cam: [[-2.3, 2.9, 4.4], [-3.1, 2.25, -1.3]], titolo: 'La caldaia perde acqua',
+    vedi: 'Gocce o una pozza sotto la caldaia, e la lancetta del manometro sotto 1 bar.',
+    fai: 'A impianto freddo apri piano il rubinetto di carico e porta la pressione a 1–1,5 bar.',
+    chiama: 'la pressione riscende in pochi giorni: di solito è il vaso d’espansione o una guarnizione.' },
+  { nome: '03-luce', guasto: 1, cam: [[-1.4, 2.6, 6.6], [-2.4, 3.6, 3.0]], titolo: 'La luce sfarfalla',
+    vedi: 'La lampada trema, si spegne e si riaccende, o resta spenta.',
+    fai: 'Prova una lampadina nuova e guarda nel quadro se c’è un interruttore abbassato.',
+    chiama: 'sfarfalla anche con la lampadina nuova o senti odore di bruciato.' },
+  { nome: '04-salvavita', guasto: 2, cam: [[-2.6, 2.4, 2.2], [-5.9, 2.0, 1.6]], titolo: 'Il salvavita scatta',
+    vedi: 'Salta la corrente e la levetta del salvavita scende da sola.',
+    fai: 'Stacca tutte le spine, rialzalo e riattacca gli apparecchi uno alla volta.',
+    chiama: 'scatta anche con tutto staccato. E non bloccarlo mai con il nastro.' },
+  { nome: '05-condizionatore', guasto: 3, cam: [[1.9, 3.0, 5.6], [3.3, 2.75, -1.5]], titolo: 'Il condizionatore gocciola',
+    vedi: 'Gocce dall’unità interna, a volte cattivo odore all’accensione.',
+    fai: 'Spegnilo, lava i filtri con acqua tiepida e controlla il tubo della condensa.',
+    chiama: 'gocciola ancora con i filtri puliti: serve pulizia completa o un controllo.' },
+  { nome: '06-termosifone', guasto: 4, titolo: 'Il termosifone resta freddo',
+    vedi: 'Con il riscaldamento acceso resta freddo o scalda solo in parte.',
+    fai: 'Valvola aperta? Caldaia in pressione? Se è freddo sopra, a impianto spento sfiata l’aria.',
+    chiama: 'è freddo sotto (fanghi nell’impianto) o lo sfiato non basta.' },
+  { nome: '07-lavandino', guasto: 5, cam: [[-2.6, 3.4, 4.6], [-5.2, 1.4, 4.2]], titolo: 'Il lavandino non scarica',
+    vedi: 'L’acqua scende piano o resta nel lavandino, con gorgoglii.',
+    fai: 'Acqua molto calda, sturalavandini a ventosa, poi pulisci il sifone con un secchio sotto.',
+    chiama: 'sono lenti più scarichi insieme. Non mescolare prodotti disgorganti.' },
+];
+
+const c3 = document.getElementById('c3'), strato = document.getElementById('strato');
+const card = document.getElementById('card'), x = card.getContext('2d');
+const stato = t => { document.getElementById('stato').textContent = t; };
+const aspetta = ms => new Promise(r => setTimeout(r, ms));
+
+function font(peso, px, fam, largo) {
+  x.font = `${peso} ${px}px ${fam === 'd' ? 'Archivo' : 'Lato'}`;
+  try { x.fontStretch = largo || 'normal'; } catch (e) {}
+}
+function righe(testo, maxW) {
+  const parole = testo.split(' '), out = []; let r = '';
+  for (const p of parole) { const t = r ? r + ' ' + p : p; if (x.measureText(t).width > maxW && r) { out.push(r); r = p; } else r = t; }
+  if (r) out.push(r); return out;
+}
+function scrivi(testo, X, Y, maxW, lh) { const rr = righe(testo, maxW); rr.forEach((r, i) => x.fillText(r, X, Y + i * lh)); return Y + rr.length * lh; }
+function pillola(X, Y, w, h, col) { x.fillStyle = col; x.beginPath(); x.roundRect(X, Y, w, h, h / 2); x.fill(); }
+function segno(cx, cy, n, r = 30) {
+  x.fillStyle = 'rgba(195,50,34,.25)'; x.beginPath(); x.arc(cx, cy, r + 12, 0, 7); x.fill();
+  x.fillStyle = C.rosso; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  x.fillStyle = '#fff'; font(800, r * 1.05, 'd', 'expanded'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), cx, cy + 2);
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+}
+function marchio() {
+  pillola(40, 40, 330, 76, 'rgba(248,249,245,.94)');
+  x.fillStyle = C.salvia; font(800, 34, 'd', 'expanded'); x.fillText('SEPROC', 72, 84);
+  font(700, 13, 't'); x.fillText('IMPIANTI E', 268, 72); x.fillText('MANUTENZIONI', 268, 90);
+}
+function piede(Y) {
+  x.fillStyle = C.ottone; x.fillRect(64, Y - 34, W - 128, 3);
+  x.fillStyle = C.bosco; font(700, 30, 'd', 'expanded'); x.fillText('seproctermica.it/v2', 64, Y + 20);
+  font(800, 30, 'd', 'expanded'); const t = '333 759 9212', tw = x.measureText(t).width;
+  pillola(W - 64 - tw - 56, Y - 18, tw + 56, 60, C.rosso); x.fillStyle = '#fff'; x.fillText(t, W - 64 - tw - 28, Y + 22);
+}
+function posizioni() {
+  return [...strato.querySelectorAll('.segno')].map((b, i) => {
+    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(b.style.transform);
+    return m && !b.classList.contains('via') ? { i, x: +m[1], y: +m[2] } : null;
+  }).filter(Boolean);
+}
+function onda(Y) { // il filetto ottone a onda del sito
+  x.fillStyle = C.carta; x.beginPath(); x.moveTo(0, Y + 30); x.bezierCurveTo(300, Y + 70, 620, Y + 10, W, Y - 20); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+  x.strokeStyle = C.ottone; x.lineWidth = 4; x.beginPath(); x.moveTo(0, Y + 30); x.bezierCurveTo(300, Y + 70, 620, Y + 10, W, Y - 20); x.stroke();
+}
+
+async function rendi(alt) {
+  c3.style.height = alt + 'px'; strato.style.height = alt + 'px'; dispatchEvent(new Event('resize'));
+  await aspetta(150); S.rendi();
+}
+
+async function carta(k) {
+  const d = CARTE[k];
+  x.fillStyle = C.carta; x.fillRect(0, 0, W, H);
+  if (d.guasto < 0) {
+    S.scegli(-1); S.vista(0.42, -0.06, 0.35); await aspetta(2600); await rendi(880);
+    x.drawImage(c3, 0, 0, W, 880);
+    marchio(); onda(860);
+    x.fillStyle = C.ottone; font(700, 26, 'd', 'expanded'); x.fillText('LA STANZA DEI GUASTI', 64, 990);
+    x.fillStyle = C.bosco; font(800, 78, 'd', 'expanded'); x.fillText('6 guasti di casa.', 64, 1080); x.fillStyle = C.rosso; x.fillText('Li riconosci?', 64, 1166);
+    x.fillStyle = C.salvia; font(400, 30, 't'); x.fillText('Scorri: cosa vedi, cosa fare e quando chiamarci  →', 64, 1222);
+    piede(1290);
+  } else {
+    S.vista(0, -.08, d.zoom || 0); S.scegli(d.guasto); if (d.cam) S.inquadra(d.cam[0], d.cam[1]); await aspetta(3200); await rendi(700);
+    x.drawImage(c3, 0, 0, W, 700);
+    marchio();
+    const t = `${d.guasto + 1} / 6`; font(800, 30, 'd', 'expanded'); const tw = x.measureText(t).width;
+    pillola(W - 40 - tw - 48, 48, tw + 48, 60, C.bosco); x.fillStyle = C.foglio; x.fillText(t, W - 40 - tw - 24, 89);
+    onda(690);
+    x.fillStyle = C.ottone; font(700, 24, 'd', 'expanded'); x.fillText(`GUASTO ${d.guasto + 1} DI 6`, 64, 800);
+    x.fillStyle = C.bosco; font(800, 56, 'd', 'expanded'); let y = scrivi(d.titolo, 64, 866, W - 128, 62);
+    y += 14;
+    for (const [lab, txt, col] of [['COSA VEDI', d.vedi, C.salvia], ['COSA FARE', d.fai, C.salvia], ['CHIAMACI SE', d.chiama, C.rosso]]) {
+      x.fillStyle = col; font(800, 20, 'd', 'expanded'); x.fillText(lab, 64, y + 10);
+      x.fillStyle = C.bosco; font(400, 27, 't'); y = scrivi(txt, 64, y + 48, W - 128, 36) + 14;
+    }
+    piede(1290);
+    if (y > 1240) console.warn('testo troppo lungo', d.nome, y);
+    window.__alto = window.__alto || {}; window.__alto[d.nome] = Math.round(y);
+  }
+  const png = card.toDataURL('image/png');
+  document.getElementById('anteprima').src = png;
+  await fetch('/', { method: 'POST', body: JSON.stringify({ nome: d.nome, png }) });
+}
+
+await document.fonts.load('800 60px Archivo'); await document.fonts.load('400 28px Lato'); await document.fonts.load('700 20px Lato');
+S.apri({ canvas: c3, strato, onScelta() {} });
+await aspetta(800);
+const solo = new URLSearchParams(location.search).get('solo');
+for (let k = 0; k < CARTE.length; k++) {
+  if (solo !== null && +solo !== k) continue;
+  stato('Card ' + (k + 1) + ' di ' + CARTE.length + '…'); await carta(k);
+}
+stato('Fatto'); window.__fatto = true;
+</script>
+</body>
+</html>

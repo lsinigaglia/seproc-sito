@@ -4,7 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEPROC Impianti e Manutenzioni</title>
-<meta name="description" content="SEPROC, Roma: idraulica, impianti elettrici, climatizzazione, caldaie e riscaldamento, manutenzioni e pronto intervento.">
+<meta name="description" content="SEPROC, Roma: idraulica, illuminazione, climatizzazione, caldaie e riscaldamento, manutenzioni e pronto intervento.">
+<link rel="canonical" href="https://www.seproctermica.it/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="SEPROC Impianti e Manutenzioni">
+<meta property="og:url" content="https://www.seproctermica.it/">
+<meta property="og:title" content="SEPROC – Caldaie, climatizzatori e impianti a Roma">
+<meta property="og:description" content="Installazione, riparazione e manutenzione di caldaie, condizionatori, impianti idraulici e illuminazione. Chiama 333 759 9212.">
+<meta property="og:image" content="https://www.seproctermica.it/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SEPROC Impianti e Manutenzioni, Roma: caldaie, climatizzatori e impianti">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#44513F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
@@ -102,6 +116,20 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .passi h3{font-size:21px;font-stretch:110%;align-self:end}
 .passi p{grid-column:2;max-width:26em}
 
+/* chi siamo */
+.chi{background:var(--foglio);border-top:1px solid var(--velo);padding-block:76px 84px}
+.chi h2{font-size:clamp(30px,5vw,48px)}
+.chi .motto{font:700 clamp(21px,2.8vw,28px)/1.25 var(--display);font-stretch:110%;color:var(--salvia);max-width:30em;margin-top:18px;text-wrap:balance}
+.storia{display:grid;gap:18px;margin-top:34px;max-width:44em}
+.chiusa{margin-top:34px;padding-left:18px;border-left:3px solid var(--ottone);font:700 19px/1.4 var(--display);font-stretch:110%;max-width:36em}
+.team{list-style:none;margin:56px 0 0;padding:0;display:grid;gap:22px}
+.team li{background:var(--carta);border:1px solid var(--velo);border-radius:22px;padding:26px 24px 28px;display:grid;gap:10px;align-content:start}
+.sigla{width:58px;height:58px;border-radius:50%;background:var(--salvia);color:var(--ottone-chiaro);display:grid;place-items:center;font:800 21px/1 var(--display);font-stretch:118%;letter-spacing:.03em;margin-bottom:6px}
+.team h3{font-size:24px;font-stretch:112%}
+.ruolo{font-size:14px;font-weight:700;color:var(--ottone);text-transform:uppercase;letter-spacing:.08em;line-height:1.45}
+.team p:not(.ruolo){font-size:16px}
+.storia strong,.team strong{font-weight:700;color:var(--bosco)}
+
 /* contatti */
 .contatti{background:var(--bosco);color:var(--foglio);padding-block:72px 110px}
 .contatti h2{font-size:clamp(30px,5vw,48px)}
@@ -123,6 +151,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   .elenco p{grid-column:3}
   .segnali{grid-template-columns:1fr 1fr}
   .passi ol{grid-template-columns:repeat(3,1fr)}
+  .team{grid-template-columns:repeat(3,1fr)}
   .barra{display:none}
   .contatti{padding-bottom:56px}
 }
@@ -203,9 +232,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
           <p>Perdite, scarichi otturati, rubinetti e sanitari, tubazioni da rifare, impianti per bagni e cucine.</p>
         </li>
         <li>
-          <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M20 3 8 20h9l-2 13 13-18h-9z"/></svg>
-          <h3>Elettrica</h3>
-          <p>Quadri, prese e punti luce, salvavita che scatta, impianti nuovi e messa a norma di quelli vecchi.</p>
+          <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4a10 10 0 0 0-6 18c1.500 1.200 2 2.500 2 4h8c0-1.500.5-2.800 2-4a10 10 0 0 0-6-18z"/><path d="M14 30h8M15.500 33.500h5"/></svg>
+          <h3>Illuminazione</h3>
+          <p>Punti luce, lampade e faretti, luci per interni ed esterni, quadri e prese, salvavita che scatta e messa a norma degli impianti.</p>
         </li>
         <li>
           <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3v30M5 10.500l26 15M31 10.500l-26 15M14 5l4 4 4-4M14 31l4-4 4 4M5.500 16l5.500-1.500L9.500 9M30.500 20l-5.500 1.500 1.500 5.500M26.500 9 25 14.500l5.500 1.500M9.500 27l1.500-5.500L5.500 20"/></svg>
@@ -235,7 +264,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       </div>
       <div>
         <h3>I termosifoni scaldano a metà</h3>
-        <p>Caldi sotto e freddi sopra c'è aria da sfiatare. Freddi sotto c'è fango nell'impianto, e serve un lavaggio.</p>
+        <p>Caldi sotto e freddi sopra: c'è aria da sfiatare. Freddi sotto: c'è fango nell'impianto, e serve un lavaggio.</p>
       </div>
       <div>
         <h3>Il condizionatore fa odore o gocciola</h3>
@@ -255,6 +284,41 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <li><h3>Veniamo a vedere</h3><p>Controlliamo l'impianto e ti diciamo il costo prima di iniziare.</p></li>
       <li><h3>Facciamo il lavoro</h3><p>Proviamo tutto insieme a te e lasciamo pulito.</p></li>
     </ol>
+  </section>
+
+  <section class="chi" id="chi-siamo">
+    <div class="wrap">
+      <h2>Chi siamo</h2>
+      <p class="motto">Affidabilità, rapidità e competenza al servizio di privati, aziende e gestori di case vacanze.</p>
+      <div class="storia">
+        <p>SEPROC nasce <strong>nel 2023</strong> dall’esperienza di <strong>Leonardo e Lorenzo Serventi</strong>, già attivi <strong>dal 2015</strong> nel settore delle case vacanze attraverso <strong>CS Apartments</strong>. Anni di gestione e lavoro sul campo ci hanno insegnato quanto siano fondamentali <strong>rapidità, precisione e affidabilità</strong> nella gestione delle manutenzioni e nella risoluzione degli imprevisti.</p>
+        <p>Da questa esperienza nasce SEPROC, con l’obiettivo di offrire <strong>interventi tempestivi e professionali</strong> non solo alle società che gestiscono strutture ricettive, ma anche a <strong>privati, negozi, uffici e condomini</strong>.</p>
+        <p>Siamo specializzati principalmente in <strong>condizionamento e idraulica</strong>, offrendo <strong>installazioni, manutenzioni e riparazioni</strong> con professionalità, cura e attenzione agli ambienti.</p>
+        <p><strong>Leonardo</strong> segue direttamente gli interventi, affiancato da un collaboratore, mentre <strong>Lorenzo</strong>, già alla guida di CS Apartments, si occupa della gestione e dell’organizzazione amministrativa di SEPROC. Due realtà complementari, nate dalla stessa esperienza e guidate dalla stessa attenzione al servizio.</p>
+      </div>
+      <p class="chiusa">SEPROC: rapidità, affidabilità e cura, ogni volta che serve.</p>
+
+      <ul class="team">
+        <li>
+          <span class="sigla" aria-hidden="true">LS</span>
+          <h3>Leonardo Serventi</h3>
+          <p class="ruolo">Founder di SEPROC</p>
+          <p>Segue personalmente <strong>sopralluoghi, preventivi e interventi</strong>. Con un’esperienza maturata tra edilizia e impiantistica e anni di lavoro nel settore delle manutenzioni per case vacanze dal 2015, si è specializzato principalmente in <strong>condizionamento e idraulica</strong>, sviluppando un approccio basato su rapidità, precisione e attenzione al cliente. Grazie alle <strong>abilitazioni conseguite</strong>, opera nell’installazione e manutenzione degli impianti con competenza e cura.</p>
+        </li>
+        <li>
+          <span class="sigla" aria-hidden="true">LS</span>
+          <h3>Lorenzo Serventi</h3>
+          <p class="ruolo">Founder &amp; CEO di CS Apartments · Co-founder e responsabile amministrativo di SEPROC</p>
+          <p>Imprenditore e co-fondatore di SEPROC, Lorenzo è <strong>CEO di CS Apartments</strong> e si occupa della gestione e dello sviluppo del business nel settore degli affitti brevi, oltre a seguire la <strong>parte amministrativa e organizzativa</strong> di SEPROC, contribuendo al coordinamento e alla crescita delle due realtà.</p>
+        </li>
+        <li>
+          <span class="sigla" aria-hidden="true">AB</span>
+          <h3>Alessandro Balbin</h3>
+          <p class="ruolo">Collaboratore · Tecnico manutentore</p>
+          <p>Lavora al fianco di Leonardo negli interventi e nelle manutenzioni, occupandosi di <strong>riparazioni e attività tecniche sul campo</strong>. Entrato in SEPROC nell’ultimo anno, ha acquisito competenze direttamente sul lavoro, sviluppando attenzione, precisione e cura per ogni intervento, con l’obiettivo di offrire ai clienti un servizio affidabile e professionale.</p>
+        </li>
+      </ul>
+    </div>
   </section>
 </main>
 
