@@ -280,7 +280,7 @@ html.in-stanza,html.in-stanza body{overflow:hidden}
 .stanza{position:fixed;inset:0;z-index:60;background:#DDE3D8;animation:stanzaDentro .35s ease-out}
 .stanza[hidden]{display:none}
 @keyframes stanzaDentro{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
-#stanza3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stanza3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;filter:saturate(1.1)}
 #stanza3d:active{cursor:grabbing}
 .stanza-segni{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .segno{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;margin:-20px 0 0 -20px;padding:0 14px 0 0;height:40px;border:0;border-radius:999px;background:rgba(248,249,245,.95);box-shadow:0 6px 16px rgba(42,51,40,.25);cursor:pointer;pointer-events:auto;font:700 14px/1 var(--display);color:var(--bosco);transition:opacity .3s;white-space:nowrap}
