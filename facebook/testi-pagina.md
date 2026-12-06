@@ -24,7 +24,7 @@ Il link scritto nella bio non sempre diventa cliccabile. Per avere un link sicur
 
 | Campo | Valore |
 |---|---|
-| Nome | SEPROC Impianti e Manutenzioni |
+| Nome | Seproc Impianti e Manutenzioni (Facebook rifiuta "SEPROC" tutto maiuscolo) |
 | Categorie | Servizio di riscaldamento, ventilazione e condizionamento dell'aria · Idraulico · Elettricista |
 | Sito web | https://www.seproctermica.it |
 | Telefono | +39 333 759 9212 |
@@ -39,3 +39,9 @@ Il link scritto nella bio non sempre diventa cliccabile. Per avere un link sicur
 > Come lavoriamo: ci racconti cosa succede, anche con una foto. Veniamo a vedere e ti diciamo il costo prima di iniziare. Facciamo il lavoro, proviamo tutto insieme a te e lasciamo pulito.
 >
 > 📞 333 759 9212 · 💬 WhatsApp allo stesso numero · 🌐 www.seproctermica.it
+
+## Stato
+
+- **6 dicembre 2026:** pagina creata → https://www.facebook.com/profile.php?id=61597546610044
+  Fatti: nome, 3 categorie, bio, sito, telefono, email, foto profilo, copertina, pulsante "Chiama ora".
+  Da fare: collegare WhatsApp (serve il codice sul telefono di Leonardo), collegare Instagram, aggiungere la pagina al portfolio, scegliere un nome utente (@).
