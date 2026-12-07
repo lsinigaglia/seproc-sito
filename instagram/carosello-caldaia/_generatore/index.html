@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <title>Carosello caldaia SEPROC</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#222;color:#ddd;font:13px sans-serif;padding:12px}canvas{display:inline-block;margin:6px;width:360px;height:360px;background:#fff}</style>
+<style>body{margin:0;background:#222;color:#ddd;font:13px sans-serif;padding:12px}canvas{display:inline-block;margin:6px;width:360px;background:#fff}</style>
 </head>
 <body>
 <div id="stato">Preparo…</div>
 <div id="tele"></div>
 <script>
 // Carosello "6 segnali che la caldaia ha un problema" – 8 slide 1080×1080 (1:1: va su post FB/IG e inserzioni carosello)
-const W = 1080, X0 = 65, LARGH = W - 2 * X0, ONDA = 520;
+// ?fb=1 → versione Facebook 4:5 (1080×1350): disegni più in basso, testi più grandi, file con prefisso fb-
+const FB = new URLSearchParams(location.search).has('fb');
+const W = 1080, H = FB ? 1350 : 1080, X0 = 65, LARGH = W - 2 * X0, ONDA = FB ? 640 : 520;
+const DD = FB ? 90 : 0, DT = FB ? 150 : 0, DP = H - 1080, CORPO = FB ? 35 : 30, INTER = FB ? 47 : 39, PRE = FB ? 'fb-' : '';
 const C = { carta: '#EDF0EA', foglio: '#F8F9F5', fondo: '#DCE1D5', salvia: '#44513F', bosco: '#2A3328', ottone: '#A98545', ottoneChiaro: '#D9BF87', rosso: '#C33222', freddo: '#86AECB', caldo: '#D8664A' };
 function arch(x, peso, px) { x.font = `${peso} ${px}px Archivo`; try { x.fontStretch = 'expanded'; } catch (e) {} }
 function lato(x, peso, px) { try { x.fontStretch = 'normal'; } catch (e) {} x.font = `${peso} ${px}px Lato`; }
@@ -92,7 +95,7 @@ function fiamma(x, cx, base, h, colIn, colOut) {
 
 // ---------- impaginazione ----------
 function base(x, numero) {
-  x.fillStyle = C.carta; x.fillRect(0, 0, W, W);
+  x.fillStyle = C.carta; x.fillRect(0, 0, W, H);
   x.fillStyle = C.fondo; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, ONDA - 30); x.bezierCurveTo(760, ONDA - 5, 420, ONDA + 40, 0, ONDA + 20); x.fill();
   x.strokeStyle = C.ottone; x.lineWidth = 4; x.beginPath(); x.moveTo(W, ONDA - 30); x.bezierCurveTo(760, ONDA - 5, 420, ONDA + 40, 0, ONDA + 20); x.stroke();
   // marchio in alto a sinistra
@@ -103,10 +106,10 @@ function base(x, numero) {
   if (numero) { x.fillStyle = C.bosco; x.beginPath(); x.roundRect(W - 160, 46, 120, 62, 31); x.fill(); x.fillStyle = '#fff'; arch(x, 800, 30); x.textAlign = 'center'; x.fillText(numero, W - 100, 88); }
 }
 function piede(x) {
-  x.strokeStyle = C.ottone; x.lineWidth = 3; x.beginPath(); x.moveTo(X0, 965); x.lineTo(W - X0, 965); x.stroke();
-  x.textAlign = 'left'; x.fillStyle = C.bosco; arch(x, 700, 30); x.fillText('seproctermica.it', X0, 1030);
+  x.strokeStyle = C.ottone; x.lineWidth = 3; x.beginPath(); x.moveTo(X0, 965 + DP); x.lineTo(W - X0, 965 + DP); x.stroke();
+  x.textAlign = 'left'; x.fillStyle = C.bosco; arch(x, 700, 30); x.fillText('seproctermica.it', X0, 1030 + DP);
   arch(x, 800, 34); const t = '333 759 9212', tw = x.measureText(t).width;
-  x.fillStyle = C.rosso; x.beginPath(); x.roundRect(W - X0 - tw - 56, 990, tw + 56, 64, 32); x.fill(); x.fillStyle = '#fff'; x.fillText(t, W - X0 - tw - 28, 1034);
+  x.fillStyle = C.rosso; x.beginPath(); x.roundRect(W - X0 - tw - 56, 990 + DP, tw + 56, 64, 32); x.fill(); x.fillStyle = '#fff'; x.fillText(t, W - X0 - tw - 28, 1034 + DP);
 }
 function titolo(x, testo, y, px = 52, colore = C.bosco) {
   arch(x, 800, px); while (x.measureText(testo).width > LARGH && px > 36) arch(x, 800, --px);
@@ -114,8 +117,8 @@ function titolo(x, testo, y, px = 52, colore = C.bosco) {
 }
 function blocco(x, etichetta, colore, testo, y) {
   x.textAlign = 'left'; x.fillStyle = colore; arch(x, 700, 21); x.fillText(etichetta, X0, y);
-  lato(x, 400, 30); x.fillStyle = C.bosco; const rr = righe(x, testo, LARGH);
-  rr.forEach((r, i) => x.fillText(r, X0, y + 42 + i * 39)); return y + 42 + (rr.length - 1) * 39;
+  lato(x, 400, CORPO); x.fillStyle = C.bosco; const rr = righe(x, testo, LARGH);
+  rr.forEach((r, i) => x.fillText(r, X0, y + 42 + i * INTER)); return y + 42 + (rr.length - 1) * INTER;
 }
 
 const SEGNALI = [
@@ -138,39 +141,39 @@ const SEGNALI = [
     } },
 ];
 
-function cv() { const c = document.createElement('canvas'); c.width = c.height = W; document.getElementById('tele').appendChild(c); return [c, c.getContext('2d')]; }
-function invia(nome, c) { return fetch('/', { method: 'POST', body: JSON.stringify({ nome, png: c.toDataURL('image/png') }) }); }
+function cv() { const c = document.createElement('canvas'); c.width = W; c.height = H; document.getElementById('tele').appendChild(c); return [c, c.getContext('2d')]; }
+function invia(nome, c) { return fetch('/', { method: 'POST', body: JSON.stringify({ nome: PRE + nome, png: c.toDataURL('image/png') }) }); }
 function img(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
 
 async function via() {
   await document.fonts.load('800 60px Archivo'); await document.fonts.load('700 30px Archivo'); await document.fonts.load('700 30px Lato'); await document.fonts.load('400 30px Lato');
   // 1 – copertina
   { const [c, x] = cv(); base(x, '');
-    caldaia(x, 380, 130, { ago: .55 }); manometro(x, 760, 290, 150, { scala: true, ago: .55 });
-    x.strokeStyle = C.ottone; x.lineWidth = 4; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(470, 375); x.quadraticCurveTo(560, 420, 620, 340); x.stroke(); x.setLineDash([]);
-    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIA · GUIDA RAPIDA', X0, 635);
-    titolo(x, 'La caldaia ti avvisa.', 712, 60); titolo(x, 'Sai leggere i segnali?', 784, 60, C.rosso);
-    lato(x, 400, 31); x.fillStyle = C.salvia; x.fillText('6 segnali: cosa fare da solo e quando chiamarci  →', X0, 860);
+    x.save(); x.translate(0, DD); caldaia(x, 380, 130, { ago: .55 }); manometro(x, 760, 290, 150, { scala: true, ago: .55 });
+    x.strokeStyle = C.ottone; x.lineWidth = 4; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(470, 375); x.quadraticCurveTo(560, 420, 620, 340); x.stroke(); x.setLineDash([]); x.restore();
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIA · GUIDA RAPIDA', X0, 635 + DT);
+    titolo(x, 'La caldaia ti avvisa.', 712 + DT, FB ? 66 : 60); titolo(x, 'Sai leggere i segnali?', (FB ? 792 : 784) + DT, FB ? 66 : 60, C.rosso);
+    lato(x, 400, FB ? 34 : 31); x.fillStyle = C.salvia; x.fillText('6 segnali: cosa fare da solo e quando chiamarci  →', X0, (FB ? 880 : 860) + DT);
     piede(x); await invia('01-copertina', c); }
   // 2–7 – i segnali
   for (let i = 0; i < 6; i++) { const s = SEGNALI[i], [c, x] = cv(); base(x, `${i + 1}/6`);
-    s.disegno(x);
-    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 22); x.fillText(`SEGNALE ${i + 1} DI 6`, X0, 592);
-    titolo(x, s.titolo, 652, 54);
-    let y = blocco(x, 'COSA FARE', C.salvia, s.fare, 706);
-    y = blocco(x, s.chiama, C.rosso, s.perche, y + 52);
-    if (y > 935) console.warn('testo lungo', i + 1, y);
+    x.save(); x.translate(0, DD); s.disegno(x); x.restore();
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 22); x.fillText(`SEGNALE ${i + 1} DI 6`, X0, 592 + DT);
+    titolo(x, s.titolo, (FB ? 658 : 652) + DT, FB ? 60 : 54);
+    let y = blocco(x, 'COSA FARE', C.salvia, s.fare, (FB ? 722 : 706) + DT);
+    y = blocco(x, s.chiama, C.rosso, s.perche, y + (FB ? 60 : 52));
+    if (y > 935 + DP) console.warn('testo lungo', i + 1, y); window.__fondo = Math.max(window.__fondo || 0, y);
     piede(x); await invia(`0${i + 2}-segnale-${i + 1}`, c); }
   // 8 – chiusura con Leonardo
   { const [c, x] = cv(); base(x, '');
-    const f = await img('leonardo.jpg'), r = 200, cx = 540, cy = 300;
+    const f = await img('leonardo.jpg'), r = FB ? 230 : 200, cx = 540, cy = 300 + DD;
     x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
     const s = (2 * r) / (f.width * .62); x.drawImage(f, cx - f.width * .5 * s, cy - f.height * .27 * s - r * .15, f.width * s, f.height * s); x.restore();
     x.strokeStyle = C.ottone; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, r + 4, 0, 7); x.stroke();
     x.fillStyle = C.foglio; x.beginPath(); x.roundRect(cx + 120, cy + 110, 190, 56, 28); x.fill(); x.fillStyle = C.bosco; arch(x, 700, 24); x.textAlign = 'center'; x.fillText('Leonardo', cx + 215, cy + 147);
-    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIE A ROMA', X0, 610);
-    titolo(x, 'Hai visto uno di questi?', 685, 58); titolo(x, 'Chiamaci.', 755, 58, C.rosso);
-    lato(x, 400, 31); x.fillStyle = C.bosco; righe(x, 'Veniamo a vedere e ti diciamo il costo prima di iniziare. Puoi anche mandarci una foto su WhatsApp.', LARGH).forEach((t, i) => x.fillText(t, X0, 820 + i * 41));
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIE A ROMA', X0, 610 + DT);
+    titolo(x, 'Hai visto uno di questi?', 685 + DT, FB ? 64 : 58); titolo(x, 'Chiamaci.', (FB ? 762 : 755) + DT, FB ? 64 : 58, C.rosso);
+    lato(x, 400, FB ? 35 : 31); x.fillStyle = C.bosco; righe(x, 'Veniamo a vedere e ti diciamo il costo prima di iniziare. Puoi anche mandarci una foto su WhatsApp.', LARGH).forEach((t, i) => x.fillText(t, X0, (FB ? 835 : 820) + DT + i * (FB ? 46 : 41)));
     piede(x); await invia('08-chiamaci', c); }
   document.getElementById('stato').textContent = 'Fatto'; window.__fatto = true;
 }

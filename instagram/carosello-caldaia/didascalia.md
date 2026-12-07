@@ -13,7 +13,9 @@
 | 7 | 07-segnale-6.png | Fiamma gialla o fuliggine |
 | 8 | 08-chiamaci.png | Leonardo · Chiamaci |
 
-Per rigenerarle: `python3 _generatore/server.py 4381` e aprire http://127.0.0.1:4381.
+**Versione Facebook 4:5 (1080×1350)** in `facebook-4x5/`, con gli stessi nomi: per il post organico su Facebook, dove le foto verticali occupano più spazio nel feed (Facebook mostra le foto di un post in griglia: la prima grande, le altre sotto, "+4" sull'ultima). Per le **inserzioni carosello** si usano invece le 1:1.
+
+Per rigenerarle: `python3 _generatore/server.py 4381` e aprire http://127.0.0.1:4381 (1:1) oppure http://127.0.0.1:4381/?fb=1 (4:5).
 
 ---
 
@@ -33,7 +35,19 @@ Salva il post: ti servirà la prossima volta che la lancetta scende o i termosif
 
 #caldaia #caldaieroma #manutenzionecaldaia #riscaldamento #termosifoni #idraulicoroma #seproc #roma #prontointervento #interventirapidi
 
-*Su Facebook gli hashtag si possono tenere a 2–3 (es. #caldaieroma #prontointervento #interventirapidi).*
+## Didascalia per il post Facebook (con le 4:5)
+
+La caldaia ti avvisa prima di fermarsi. Il problema è capire cosa ti sta dicendo 🔧
+
+Apri le foto: 6 segnali da non ignorare, cosa puoi fare da solo e quando è il momento di chiamarci.
+
+⚠️ Odore di gas? Non toccare interruttori, chiudi il gas, apri le finestre, esci di casa e chiama il pronto intervento gas (numero in bolletta) o il 112.
+
+📞 333 759 9212 (anche WhatsApp)
+🌐 www.seproctermica.it
+📍 Roma
+
+#caldaieroma #prontointervento #interventirapidi
 
 ---
 
