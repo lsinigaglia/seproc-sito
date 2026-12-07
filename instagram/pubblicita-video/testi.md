@@ -7,7 +7,7 @@
 
 - Formato **1080×1920 (9:16)**, H.264, audio originale. Vanno su Reel e Storie di Instagram e Facebook.
 - La scritta (logo, servizi, numero), senza cornice, sta tra y 250 e 470: sotto l'interfaccia dei Reel e dentro il ritaglio 4:5 che Meta fa nel feed.
-- **Sottotitoli:** testo in `_sottotitoli/sottotitoli.json` (frase, inizio, fine), immagini da `_strumenti/sottotitoli.html`. Trascrizione con `_strumenti/Trascrivi.app` (riconoscimento vocale di Apple).
+- **Sottotitoli:** tolti su richiesta (7/12/2026); restano pronti in `_sottotitoli/sottotitoli.json` (frase, inizio, fine), immagini da `_strumenti/sottotitoli.html`. Trascrizione con `_strumenti/Trascrivi.app` (riconoscimento vocale di Apple).
 - Gli MP4 non sono su GitHub (troppo grandi): restano in questa cartella. Gli originali sono in `originali/`.
 - Per rifarli: `swift _strumenti/sovrapponi.swift originali/video-1.mp4 fascia-1080x1920.png pubblicita-1.mp4 _sottotitoli/sottotitoli.json video-1 _sottotitoli/png`. La fascia si rigenera da `_strumenti/index.html` (`python3 _strumenti/server.py 4382`).
 
