@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Fascia video SEPROC</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#556;padding:12px}canvas{width:360px;height:640px;background:repeating-conic-gradient(#999 0 25%,#bbb 0 50%) 0 0/20px 20px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Fascia trasparente 1080×1920 da mettere sopra i video verticali.
+// Sta tra y 262 e 457: sotto l'interfaccia dei Reel (in alto ~220 px) e dentro il ritaglio 4:5 del feed (da y 285).
+const C = { carta: '#EDF0EA', foglio: '#F8F9F5', salvia: '#44513F', bosco: '#2A3328', ottone: '#A98545', rosso: '#C33222' };
+function arch(x, peso, px) { x.font = `${peso} ${px}px Archivo`; try { x.fontStretch = 'expanded'; } catch (e) {} }
+function lato(x, peso, px) { try { x.fontStretch = 'normal'; } catch (e) {} x.font = `${peso} ${px}px Lato`; }
+(async () => {
+  await document.fonts.load('800 60px Archivo'); await document.fonts.load('700 30px Archivo'); await document.fonts.load('700 30px Lato');
+  const cv = document.getElementById('c'), x = cv.getContext('2d');
+  const L = 56, T = 270, Wc = 1080 - 2 * L, Hc = 182;
+  x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 30; x.shadowOffsetY = 8;
+  x.fillStyle = 'rgba(248,249,245,.94)'; x.beginPath(); x.roundRect(L, T, Wc, Hc, 34); x.fill();
+  x.shadowColor = 'transparent';
+  x.fillStyle = C.ottone; x.fillRect(L + 40, T + Hc - 8, Wc - 80, 4);
+  // marchio
+  x.textAlign = 'left'; x.fillStyle = C.salvia; arch(x, 800, 58); x.fillText('SEPROC', L + 40, T + 74);
+  const lw = x.measureText('SEPROC').width;
+  lato(x, 700, 19); x.fillStyle = C.bosco; x.fillText('IMPIANTI E', L + 40 + lw + 16, T + 48); x.fillText('MANUTENZIONI', L + 40 + lw + 16, T + 72);
+  // servizi
+  x.fillStyle = C.bosco; arch(x, 700, 27); x.fillText('Caldaie · Clima · Idraulica · Luce', L + 40, T + 128);
+  lato(x, 700, 24); x.fillStyle = C.ottone; x.fillText('ROMA · ANCHE SU WHATSAPP · PREZZO PRIMA DI INIZIARE', L + 40, T + 160);
+  // numero
+  arch(x, 800, 40); const t = '333 759 9212', tw = x.measureText(t).width, bw = tw + 56, bx = L + Wc - 36 - bw;
+  x.fillStyle = C.rosso; x.beginPath(); x.roundRect(bx, T + 26, bw, 68, 34); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(t, bx + bw / 2, T + 74);
+  await fetch('/', { method: 'POST', body: JSON.stringify({ nome: 'fascia-1080x1920', png: cv.toDataURL('image/png') }) });
+  document.title = 'Fatto';
+})();
+</script>
+</body>
+</html>

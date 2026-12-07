@@ -1,0 +1,25 @@
+# Video pubblicità – Leonardo al lavoro
+
+| File | Durata | Contenuto |
+|---|---|---|
+| pubblicita-1.mp4 | 26 s | Caldaia nuova appena installata, spiegata; poi giro della stanza |
+| pubblicita-2.mp4 | 38 s | Sostituzione del vaso d'espansione della caldaia |
+
+- Formato **1080×1920 (9:16)**, H.264, audio originale. Vanno su Reel e Storie di Instagram e Facebook.
+- La fascia (logo, servizi, numero) sta tra y 270 e 452: sotto l'interfaccia dei Reel e dentro il ritaglio 4:5 che Meta fa nel feed.
+- Gli MP4 non sono su GitHub (troppo grandi): restano in questa cartella. Gli originali sono in `originali/`.
+- Per rifarli: `swift _strumenti/sovrapponi.swift originali/video-1.mp4 fascia-1080x1920.png pubblicita-1.mp4`. La fascia si rigenera da `_strumenti/index.html` (`python3 _strumenti/server.py 4382`).
+
+## Testi per le inserzioni (pulsante "Chiama ora")
+
+**Video 1 – caldaia nuova**
+> Caldaia nuova, montata e provata insieme a te. A Roma ti diciamo il costo prima di iniziare e lasciamo tutto pulito.
+> 📞 333 759 9212 (anche WhatsApp)
+
+Titolo: *Caldaia nuova a Roma? Chiamaci*
+
+**Video 2 – vaso d'espansione**
+> La pressione della caldaia scende sempre? Spesso è il vaso d'espansione. Leonardo lo controlla e, se serve, lo sostituisce.
+> 📞 333 759 9212 – Roma
+
+Titolo: *Pressione che scende? Chiamaci*
