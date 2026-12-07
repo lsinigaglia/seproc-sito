@@ -16,3 +16,5 @@ __pycache__/
 # Segreti, se mai serviranno
 .env
 .env.*
+instagram/pubblicita-video/_fotogrammi/
+instagram/pubblicita-video/_strumenti/Trascrivi.app/
