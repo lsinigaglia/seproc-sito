@@ -24,13 +24,13 @@
 - [x] Portfolio → Impostazioni → Account → **Pagine** → Aggiungi → *Aggiungi una pagina esistente* → Seproc Impianti e Manutenzioni. **(Io, dopo il tuo ok)**
 
 ### 3. Creare l'account pubblicitario
-- [ ] Impostazioni → Account → **Account pubblicitari** → Aggiungi → *Crea un nuovo account pubblicitario*. **(Io, dopo il tuo ok)**
+- [x] Creato **SEPROC – Ads** (ID 4142959702676995) nel portfolio Still Humans, 7/12/2026.
   - Nome: *SEPROC – Ads*
   - **Fuso orario: Europa/Roma**
   - **Valuta: EUR**
 
   ⚠️ Fuso e valuta poi sono difficili da cambiare.
-- [ ] Assegna te stesso all'account con **controllo completo**.
+- [x] Davide con **accesso completo**.
 
 ### 4. Metodo di pagamento
 - [ ] Fatturazione e pagamenti → aggiungi carta e dati di fatturazione (ragione sociale e partita IVA SEPROC). **(Tu)**
