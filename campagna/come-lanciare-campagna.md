@@ -42,8 +42,9 @@
   - Serve soprattutto per le campagne che portano al sito. Per partire con le chiamate non è indispensabile.
 
 ### 6. Instagram
-- [ ] L'account Instagram SEPROC deve essere **professionale** (Instagram → Impostazioni → Tipo di account → Azienda).
-- [ ] Portfolio → Impostazioni → Account → **Profili Instagram** → Aggiungi. La password la inserisce chi ce l'ha.
+- [x] L'account Instagram **@seproc_manutenzioni** è professionale (convertito al collegamento, 7/12/2026).
+- [x] Nel portfolio Still Humans (Profili Instagram, ID 17841479775289339), Davide con accesso completo.
+- [x] Collegato alla pagina Seproc (Impostazioni pagina → Instagram), messaggi Instagram nella posta attivi.
 - [ ] Bio Instagram:
   > Caldaie · Clima · Idraulica · Luce
   > Riparazioni e manutenzioni a Roma
@@ -95,7 +96,7 @@ CAMPAGNA            → cosa vuoi ottenere
 ### Livello 3 – Inserzioni (3–4 diverse nello stesso gruppo)
 | Impostazione | Valore |
 |---|---|
-| Identità | Pagina Seproc + Instagram (quando collegato) |
+| Identità | Pagina Seproc + Instagram @seproc_manutenzioni |
 | Materiale | Short verticale 9:16, immagine 1:1 o 4:5, carosello |
 | Testo, titolo | Da [testi-inserzioni.md](testi-inserzioni.md) |
 | Pulsante | **Chiama ora** |
