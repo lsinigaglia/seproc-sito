@@ -29,7 +29,8 @@ function lato(x, peso, px) { try { x.fontStretch = 'normal'; } catch (e) {} x.fo
   alone(() => { x.fillStyle = C.bosco; lato(x, 700, 22); x.fillText('IMPIANTI E', gx + lw + 18, T + 36); x.fillText('MANUTENZIONI', gx + lw + 18, T + 62); });
   // servizi
   x.textAlign = 'center';
-  alone(() => { x.fillStyle = C.bosco; arch(x, 700, 34); x.fillText('Caldaie · Clima · Idraulica · Luce', CX, T + 114); });
+  { const t = 'Caldaie · Clima · Idraulica · Impianti elettrici'; let px = 34; arch(x, 700, px); while (x.measureText(t).width > 960 && px > 24) arch(x, 700, --px);
+    alone(() => { x.fillStyle = C.bosco; arch(x, 700, px); x.fillText(t, CX, T + 114); }); }
   // numero
   alone(() => { x.fillStyle = C.rosso; arch(x, 800, 58); x.fillText('333 759 9212', CX, T + 178); });
   alone(() => { x.fillStyle = C.bosco; lato(x, 700, 24); x.fillText('ROMA · ANCHE SU WHATSAPP', CX, T + 212); });

@@ -17,7 +17,7 @@ export const GUASTI = [
     chiama: 'Se la pressione riscende in pochi giorni o la perdita continua: di solito è il vaso d’espansione scarico, una guarnizione o un raccordo da sostituire.'
   },
   {
-    nome: 'La luce non si accende o sfarfalla', breve: 'Luce che non funziona', servizio: 'Illuminazione',
+    nome: 'La lampada non si accende o sfarfalla', breve: 'Lampada che non funziona', servizio: 'Impianti elettrici',
     vedi: 'La lampada resta spenta, oppure si accende e sfarfalla. A volte non funziona tutta la stanza.',
     fai: [
       'Prova una lampadina nuova, adatta al portalampada.',
@@ -28,7 +28,7 @@ export const GUASTI = [
     chiama: 'Se dopo la lampadina nuova non va ancora, se senti odore di bruciato o vedi annerimenti su prese e interruttori.'
   },
   {
-    nome: 'Il salvavita scatta', breve: 'Salvavita che scatta', servizio: 'Illuminazione',
+    nome: 'Il salvavita scatta', breve: 'Salvavita che scatta', servizio: 'Impianti elettrici',
     vedi: 'L’interruttore differenziale (il salvavita) nel quadro scende da solo e salta la corrente, magari quando piove o accendi un elettrodomestico.',
     fai: [
       'Stacca tutte le spine dalle prese.',
