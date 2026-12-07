@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Carosello caldaia SEPROC</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#222;color:#ddd;font:13px sans-serif;padding:12px}canvas{display:inline-block;margin:6px;width:360px;height:360px;background:#fff}</style>
+</head>
+<body>
+<div id="stato">Preparo…</div>
+<div id="tele"></div>
+<script>
+// Carosello "6 segnali che la caldaia ha un problema" – 8 slide 1080×1080 (1:1: va su post FB/IG e inserzioni carosello)
+const W = 1080, X0 = 65, LARGH = W - 2 * X0, ONDA = 520;
+const C = { carta: '#EDF0EA', foglio: '#F8F9F5', fondo: '#DCE1D5', salvia: '#44513F', bosco: '#2A3328', ottone: '#A98545', ottoneChiaro: '#D9BF87', rosso: '#C33222', freddo: '#86AECB', caldo: '#D8664A' };
+function arch(x, peso, px) { x.font = `${peso} ${px}px Archivo`; try { x.fontStretch = 'expanded'; } catch (e) {} }
+function lato(x, peso, px) { try { x.fontStretch = 'normal'; } catch (e) {} x.font = `${peso} ${px}px Lato`; }
+function righe(x, testo, larg) { const out = []; let r = ''; for (const p of testo.split(' ')) { const t = r ? r + ' ' + p : p; if (x.measureText(t).width > larg && r) { out.push(r); r = p; } else r = t; } out.push(r); return out; }
+
+// ---------- disegni ----------
+function manometro(x, cx, cy, r, { scala = true, ago = 1.3 } = {}) {
+  const ang = v => (-135 + v / 4 * 270) * Math.PI / 180, pt = (v, rr) => [cx + rr * Math.sin(ang(v)), cy - rr * Math.cos(ang(v))];
+  x.fillStyle = C.ottone; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  x.fillStyle = C.ottoneChiaro; x.beginPath(); x.arc(cx, cy, r * .955, 0, 7); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r * .9, 0, 7); x.fill();
+  const arco = (v0, v1, col) => { x.strokeStyle = col; x.lineWidth = r * .07; x.lineCap = 'butt'; x.beginPath(); x.arc(cx, cy, r * .76, ang(v0) - Math.PI / 2, ang(v1) - Math.PI / 2); x.stroke(); };
+  arco(0, 1, C.rosso); arco(1, 1.5, C.salvia); arco(3, 4, C.rosso);
+  if (scala) {
+    for (let v = 0; v <= 4.001; v += .2) { const lungo = Math.abs(v - Math.round(v)) < .01; const [a, b] = pt(v, r * (lungo ? .62 : .67)), [c, d] = pt(v, r * .71); x.strokeStyle = C.bosco; x.lineWidth = lungo ? r * .022 : r * .01; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }
+    arch(x, 800, r * .16); x.fillStyle = C.bosco; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let v = 0; v <= 4; v++) { const [a, b] = pt(v, r * .5); x.fillText(String(v), a, b); }
+    arch(x, 700, r * .07); x.fillStyle = C.salvia; x.fillText('SEPROC', cx, cy - r * .32); arch(x, 700, r * .1); x.fillStyle = C.bosco; x.fillText('bar', cx, cy + r * .4);
+  }
+  const [ax, ay] = pt(ago, r * .66), [bx, by] = pt(ago + 2, r * .14);
+  x.strokeStyle = C.bosco; x.lineCap = 'round'; x.lineWidth = r * .055; x.beginPath(); x.moveTo(bx, by); x.lineTo(ax, ay); x.stroke();
+  x.fillStyle = C.ottone; x.beginPath(); x.arc(cx, cy, r * .085, 0, 7); x.fill(); x.fillStyle = C.bosco; x.beginPath(); x.arc(cx, cy, r * .03, 0, 7); x.fill();
+  x.textBaseline = 'alphabetic';
+}
+function ombra(x, cx, cy, rx) { x.fillStyle = 'rgba(42,51,40,.12)'; x.beginPath(); x.ellipse(cx, cy, rx, rx * .12, 0, 0, 7); x.fill(); }
+// caldaia murale: corpo, pannello con display e manometro, tubi
+function caldaia(x, cx, top, { display = '', dispColore = '#E9573F', ago = 1.3 } = {}) {
+  const w = 250, h = 300, l = cx - w / 2;
+  x.fillStyle = 'rgba(42,51,40,.10)'; x.beginPath(); x.roundRect(l + 14, top + 16, w, h, 22); x.fill();
+  x.fillStyle = '#FBFBF8'; x.beginPath(); x.roundRect(l, top, w, h, 22); x.fill();
+  x.strokeStyle = '#C9CEC4'; x.lineWidth = 3; x.stroke();
+  x.fillStyle = '#E7EAE3'; x.beginPath(); x.roundRect(l, top + h - 78, w, 78, [0, 0, 22, 22]); x.fill();
+  x.fillStyle = C.bosco; x.beginPath(); x.roundRect(l + 26, top + h - 58, 112, 40, 6); x.fill();
+  if (display) { x.fillStyle = dispColore; arch(x, 800, 24); x.textAlign = 'center'; x.fillText(display, l + 82, top + h - 29); }
+  manometro(x, l + w - 58, top + h - 39, 30, { scala: false, ago });
+  x.strokeStyle = '#6B4A2B'; x.lineWidth = 12; x.lineCap = 'butt';
+  for (const dx of [-75, -28, 22, 68]) { x.beginPath(); x.moveTo(cx + dx, top + h); x.lineTo(cx + dx, top + h + 80); x.stroke(); }
+  x.fillStyle = C.bosco; for (const dx of [-75, -28, 22, 68]) x.fillRect(cx + dx - 10, top + h + 30, 20, 9);
+  return { l, w, h };
+}
+function termosifone(x, cx, top, { alto = C.freddo, basso = C.caldo } = {}) {
+  const n = 9, cw = 34, gap = 6, h = 250, l = cx - (n * (cw + gap) - gap) / 2;
+  const g = x.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, alto); g.addColorStop(.42, alto); g.addColorStop(.62, basso); g.addColorStop(1, basso);
+  x.fillStyle = '#8D7A5F'; x.fillRect(l - 30, top + 30, n * (cw + gap) + 50, 10);
+  for (let i = 0; i < n; i++) { x.fillStyle = g; x.beginPath(); x.roundRect(l + i * (cw + gap), top, cw, h, 12); x.fill(); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(l + i * (cw + gap) + 6, top + 12, 6, h - 24); }
+  // valvolina di sfiato in alto a destra
+  x.fillStyle = C.ottone; x.beginPath(); x.arc(l + n * (cw + gap) + 4, top + 20, 11, 0, 7); x.fill();
+  ombra(x, cx, top + h + 22, 200);
+  // segni: fiocco in alto, onde di calore in basso
+  x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; const fx = l - 70, fy = top + 70;
+  for (let a = 0; a < 3; a++) { const t = a * Math.PI / 3; x.beginPath(); x.moveTo(fx - 26 * Math.cos(t), fy - 26 * Math.sin(t)); x.lineTo(fx + 26 * Math.cos(t), fy + 26 * Math.sin(t)); x.stroke(); }
+  x.strokeStyle = C.caldo; x.lineWidth = 6; const hx = l + n * (cw + gap) + 50;
+  for (let k = 0; k < 3; k++) { x.beginPath(); const yy = top + 150 + k * 0; x.moveTo(hx + k * 24, yy + 50); x.bezierCurveTo(hx + k * 24 - 14, yy + 30, hx + k * 24 + 14, yy + 15, hx + k * 24, yy - 5); x.stroke(); }
+}
+function onde(x, cx, cy, lato_, n = 3) {
+  x.strokeStyle = C.rosso; x.lineWidth = 7; x.lineCap = 'round';
+  for (let i = 1; i <= n; i++) { const r = 30 + i * 30; x.beginPath(); if (lato_ < 0) x.arc(cx, cy, r, Math.PI * .78, Math.PI * 1.22); else x.arc(cx, cy, r, -Math.PI * .22, Math.PI * .22); x.stroke(); }
+}
+function rubinetto(x, cx, top) {
+  x.fillStyle = '#B9BFB3'; x.beginPath(); x.roundRect(cx - 230, top + 300, 460, 40, 10); x.fill(); // lavandino
+  x.fillStyle = '#CDD2C8'; x.beginPath(); x.roundRect(cx - 200, top + 330, 400, 50, [0, 0, 30, 30]); x.fill();
+  x.fillStyle = C.ottone; x.fillRect(cx + 80, top + 120, 44, 190); // colonna
+  x.strokeStyle = C.ottone; x.lineWidth = 40; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + 102, top + 130); x.quadraticCurveTo(cx + 102, top + 60, cx + 20, top + 60); x.lineTo(cx - 20, top + 60); x.stroke();
+  x.fillStyle = C.ottone; x.beginPath(); x.roundRect(cx + 60, top + 10, 90, 22, 11); x.fill(); x.fillRect(cx + 96, top + 20, 14, 40);
+  // gocce alternate calde e fredde
+  const cols = [C.caldo, C.freddo, C.caldo, C.freddo, C.caldo];
+  cols.forEach((c, i) => { const yy = top + 105 + i * 40; x.fillStyle = c; x.beginPath(); x.moveTo(cx - 25, yy - 18); x.bezierCurveTo(cx - 10, yy, cx - 8, yy + 14, cx - 25, yy + 16); x.bezierCurveTo(cx - 42, yy + 14, cx - 40, yy, cx - 25, yy - 18); x.fill(); });
+  x.fillStyle = C.caldo; arch(x, 800, 34); x.textAlign = 'left'; x.fillText('caldo', cx - 230, top + 150);
+  x.fillStyle = C.freddo; x.fillText('freddo', cx - 250, top + 230);
+}
+function fiamma(x, cx, base, h, colIn, colOut) {
+  const g = x.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, colOut); g.addColorStop(1, colIn);
+  x.fillStyle = g; x.beginPath(); x.moveTo(cx, base - h);
+  x.bezierCurveTo(cx + h * .22, base - h * .6, cx + h * .38, base - h * .35, cx + h * .26, base - h * .05);
+  x.quadraticCurveTo(cx, base + h * .08, cx - h * .26, base - h * .05);
+  x.bezierCurveTo(cx - h * .38, base - h * .35, cx - h * .22, base - h * .6, cx, base - h); x.fill();
+}
+
+// ---------- impaginazione ----------
+function base(x, numero) {
+  x.fillStyle = C.carta; x.fillRect(0, 0, W, W);
+  x.fillStyle = C.fondo; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, ONDA - 30); x.bezierCurveTo(760, ONDA - 5, 420, ONDA + 40, 0, ONDA + 20); x.fill();
+  x.strokeStyle = C.ottone; x.lineWidth = 4; x.beginPath(); x.moveTo(W, ONDA - 30); x.bezierCurveTo(760, ONDA - 5, 420, ONDA + 40, 0, ONDA + 20); x.stroke();
+  // marchio in alto a sinistra
+  arch(x, 800, 38); const lw = x.measureText('SEPROC').width; lato(x, 700, 14); const sw = x.measureText('MANUTENZIONI').width;
+  x.fillStyle = C.foglio; x.beginPath(); x.roundRect(40, 40, 32 + lw + 14 + sw + 30, 76, 38); x.fill();
+  x.textAlign = 'left'; x.fillStyle = C.salvia; arch(x, 800, 38); x.fillText('SEPROC', 72, 92);
+  lato(x, 700, 14); x.fillStyle = C.bosco; x.fillText('IMPIANTI E', 72 + lw + 14, 74); x.fillText('MANUTENZIONI', 72 + lw + 14, 92);
+  if (numero) { x.fillStyle = C.bosco; x.beginPath(); x.roundRect(W - 160, 46, 120, 62, 31); x.fill(); x.fillStyle = '#fff'; arch(x, 800, 30); x.textAlign = 'center'; x.fillText(numero, W - 100, 88); }
+}
+function piede(x) {
+  x.strokeStyle = C.ottone; x.lineWidth = 3; x.beginPath(); x.moveTo(X0, 965); x.lineTo(W - X0, 965); x.stroke();
+  x.textAlign = 'left'; x.fillStyle = C.bosco; arch(x, 700, 30); x.fillText('seproctermica.it', X0, 1030);
+  arch(x, 800, 34); const t = '333 759 9212', tw = x.measureText(t).width;
+  x.fillStyle = C.rosso; x.beginPath(); x.roundRect(W - X0 - tw - 56, 990, tw + 56, 64, 32); x.fill(); x.fillStyle = '#fff'; x.fillText(t, W - X0 - tw - 28, 1034);
+}
+function titolo(x, testo, y, px = 52, colore = C.bosco) {
+  arch(x, 800, px); while (x.measureText(testo).width > LARGH && px > 36) arch(x, 800, --px);
+  x.fillStyle = colore; x.textAlign = 'left'; x.fillText(testo, X0, y); return px;
+}
+function blocco(x, etichetta, colore, testo, y) {
+  x.textAlign = 'left'; x.fillStyle = colore; arch(x, 700, 21); x.fillText(etichetta, X0, y);
+  lato(x, 400, 30); x.fillStyle = C.bosco; const rr = righe(x, testo, LARGH);
+  rr.forEach((r, i) => x.fillText(r, X0, y + 42 + i * 39)); return y + 42 + (rr.length - 1) * 39;
+}
+
+const SEGNALI = [
+  { titolo: 'Pressione sotto 1 bar', fare: "Con l'impianto freddo apri piano il rubinetto di carico e riporta la lancetta tra 1 e 1,5 bar.", chiama: 'CHIAMACI SE', perche: "dopo pochi giorni scende di nuovo: da qualche parte c'è una perdita.",
+    disegno: x => { manometro(x, 540, 300, 175, { scala: true, ago: .55 }); x.fillStyle = C.rosso; arch(x, 800, 30); x.textAlign = 'left'; x.fillText('← 0,5 bar', 735, 395); } },
+  { titolo: 'La caldaia va in blocco', fare: 'Segnati il codice sul display e premi una sola volta il tasto reset. Controlla anche la pressione.', chiama: 'CHIAMACI SE', perche: "torna in blocco: mandaci una foto del codice, ci dice già da dove partire.",
+    disegno: x => { caldaia(x, 540, 120, { display: 'E 10' }); x.fillStyle = C.rosso; x.beginPath(); x.moveTo(760, 150); x.lineTo(810, 235); x.lineTo(710, 235); x.closePath(); x.fill(); x.fillStyle = '#fff'; arch(x, 800, 50); x.textAlign = 'center'; x.fillText('!', 760, 226); } },
+  { titolo: 'Termosifoni freddi a metà', fare: "Freddo in alto? È aria: sfiatalo con la chiavetta a impianto spento, poi ricontrolla la pressione.", chiama: 'CHIAMACI SE', perche: 'è freddo in basso o non migliora: di solito sono fanghi e serve un lavaggio.',
+    disegno: x => termosifone(x, 540, 170) },
+  { titolo: 'Rumori, colpi e fischi', fare: "Controlla la pressione e sfiata i termosifoni: spesso è solo aria nell'impianto.", chiama: 'CHIAMACI SE', perche: 'i rumori restano: può essere calcare nello scambiatore o la pompa che fatica.',
+    disegno: x => { caldaia(x, 540, 120); onde(x, 395, 270, -1); onde(x, 685, 270, 1); x.fillStyle = C.rosso; arch(x, 800, 34); x.textAlign = 'center'; x.fillText('TOC!', 225, 200); x.fillText('FIII…', 860, 200); } },
+  { titolo: 'Acqua calda che va e viene', fare: "Controlla la temperatura impostata per l'acqua calda e prova da un altro rubinetto.", chiama: 'CHIAMACI SE', perche: 'succede ovunque: spesso è lo scambiatore pieno di calcare o un sensore.',
+    disegno: x => rubinetto(x, 560, 110) },
+  { titolo: 'Fiamma gialla o fuliggine', fare: 'Spegni la caldaia, arieggia la stanza e non usarla finché non è stata controllata.', chiama: 'CHIAMACI', perche: 'subito: la combustione non è corretta e può produrre monossido di carbonio.',
+    disegno: x => {
+      x.fillStyle = '#3A3A36'; x.beginPath(); x.roundRect(340, 380, 400, 34, 10); x.fill();
+      for (const dx of [-120, -40, 40, 120]) { fiamma(x, 540 + dx, 384, 190 + (dx === -40 || dx === 40 ? 40 : 0), '#F2A33A', '#F7D85A'); }
+      x.save(); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(45,45,40,.42)'; for (const [a, b, r] of [[470, 150, 40], [530, 120, 34], [600, 150, 44], [660, 120, 30], [420, 125, 26], [560, 90, 28]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } x.restore();
+      fiamma(x, 860, 410, 120, '#2F6FD0', '#8EC1F0'); x.fillStyle = C.salvia; lato(x, 700, 22); x.textAlign = 'center'; x.fillText('così va bene', 860, 450);
+    } },
+];
+
+function cv() { const c = document.createElement('canvas'); c.width = c.height = W; document.getElementById('tele').appendChild(c); return [c, c.getContext('2d')]; }
+function invia(nome, c) { return fetch('/', { method: 'POST', body: JSON.stringify({ nome, png: c.toDataURL('image/png') }) }); }
+function img(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
+
+async function via() {
+  await document.fonts.load('800 60px Archivo'); await document.fonts.load('700 30px Archivo'); await document.fonts.load('700 30px Lato'); await document.fonts.load('400 30px Lato');
+  // 1 – copertina
+  { const [c, x] = cv(); base(x, '');
+    caldaia(x, 380, 130, { ago: .55 }); manometro(x, 760, 290, 150, { scala: true, ago: .55 });
+    x.strokeStyle = C.ottone; x.lineWidth = 4; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(470, 375); x.quadraticCurveTo(560, 420, 620, 340); x.stroke(); x.setLineDash([]);
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIA · GUIDA RAPIDA', X0, 635);
+    titolo(x, 'La caldaia ti avvisa.', 712, 60); titolo(x, 'Sai leggere i segnali?', 784, 60, C.rosso);
+    lato(x, 400, 31); x.fillStyle = C.salvia; x.fillText('6 segnali: cosa fare da solo e quando chiamarci  →', X0, 860);
+    piede(x); await invia('01-copertina', c); }
+  // 2–7 – i segnali
+  for (let i = 0; i < 6; i++) { const s = SEGNALI[i], [c, x] = cv(); base(x, `${i + 1}/6`);
+    s.disegno(x);
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 22); x.fillText(`SEGNALE ${i + 1} DI 6`, X0, 592);
+    titolo(x, s.titolo, 652, 54);
+    let y = blocco(x, 'COSA FARE', C.salvia, s.fare, 706);
+    y = blocco(x, s.chiama, C.rosso, s.perche, y + 52);
+    if (y > 935) console.warn('testo lungo', i + 1, y);
+    piede(x); await invia(`0${i + 2}-segnale-${i + 1}`, c); }
+  // 8 – chiusura con Leonardo
+  { const [c, x] = cv(); base(x, '');
+    const f = await img('leonardo.jpg'), r = 200, cx = 540, cy = 300;
+    x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
+    const s = (2 * r) / (f.width * .62); x.drawImage(f, cx - f.width * .5 * s, cy - f.height * .27 * s - r * .15, f.width * s, f.height * s); x.restore();
+    x.strokeStyle = C.ottone; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, r + 4, 0, 7); x.stroke();
+    x.fillStyle = C.foglio; x.beginPath(); x.roundRect(cx + 120, cy + 110, 190, 56, 28); x.fill(); x.fillStyle = C.bosco; arch(x, 700, 24); x.textAlign = 'center'; x.fillText('Leonardo', cx + 215, cy + 147);
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIE A ROMA', X0, 610);
+    titolo(x, 'Hai visto uno di questi?', 685, 58); titolo(x, 'Chiamaci.', 755, 58, C.rosso);
+    lato(x, 400, 31); x.fillStyle = C.bosco; righe(x, 'Veniamo a vedere e ti diciamo il costo prima di iniziare. Puoi anche mandarci una foto su WhatsApp.', LARGH).forEach((t, i) => x.fillText(t, X0, 820 + i * 41));
+    piede(x); await invia('08-chiamaci', c); }
+  document.getElementById('stato').textContent = 'Fatto'; window.__fatto = true;
+}
+via();
+</script>
+</body>
+</html>
