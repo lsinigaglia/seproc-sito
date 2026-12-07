@@ -4,7 +4,8 @@
 
 | File | Dove va | Note |
 |---|---|---|
-| [logo-720.png](logo-720.png) | Immagine del profilo | Facebook la taglia a cerchio: è già pensata così |
+| [foto-profilo-seproc-srl.jpg](foto-profilo-seproc-srl.jpg) | Immagine del profilo (dal 7/12/2026) | Logo "Seproc s.r.l." fornito da SEPROC ([originale](logo-seproc-srl-originale.jpg)), messo su un quadrato nero perché nel cerchio si veda tutto |
+| [logo-720.png](logo-720.png) | Prima foto profilo (fino al 7/12/2026) | Facebook la taglia a cerchio: è già pensata così |
 | [copertina-1640x624.png](copertina-1640x624.png) | Immagine di copertina | Sul telefono Facebook taglia i lati: testo e manometro stanno nella parte centrale che resta visibile |
 
 Le immagini si rigenerano con `facebook/_generatore` (`python3 server.py`, poi si apre http://127.0.0.1:4380).
