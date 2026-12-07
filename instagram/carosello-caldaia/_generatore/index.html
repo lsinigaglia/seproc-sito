@@ -139,7 +139,7 @@ const SEGNALI = [
     disegno: x => termosifone(x, 540, 170) },
   { titolo: 'Rumori, colpi e fischi', fare: "Controlla la pressione e sfiata i termosifoni: spesso è solo aria nell'impianto.", chiama: 'CHIAMACI SE', perche: 'i rumori restano: può essere calcare nello scambiatore o la pompa che fatica.',
     disegno: x => { caldaia(x, 540, 120); onde(x, 395, 270, -1); onde(x, 685, 270, 1); x.fillStyle = C.rosso; arch(x, 800, 34); x.textAlign = 'center'; x.fillText('TOC!', 225, 200); x.fillText('FIII…', 860, 200); } },
-  { titolo: 'Acqua calda che va e viene', fare: "Controlla la temperatura impostata per l'acqua calda e prova anche da un altro miscelatore.", chiama: 'CHIAMACI SE', perche: 'succede ovunque: spesso è lo scambiatore pieno di calcare o un sensore.',
+  { titolo: 'Acqua calda che va e viene', fare: "Controlla la temperatura impostata per l'acqua calda e prova anche da un altro miscelatore.", chiama: 'CHIAMACI SE', perche: 'succede spesso: di solito è lo scambiatore pieno di calcare o un sensore.',
     disegno: x => miscelatore(x, 540, 110) },
 ];
 
