@@ -1,0 +1,27 @@
+{
+  "video-1": [
+    [0.00, 1.65, "Siamo a Marconi: abbiamo appena installato"],
+    [1.65, 3.87, "uno scaldabagno a gas Hermann da esterno"],
+    [3.87, 5.55, "e abbiamo installato anche i rubinetti e il comando."],
+    [5.55, 7.77, "Ora facciamo il collaudo, per provare che tutto funzioni."],
+    [7.77, 9.57, "Abbiamo ristrutturato questo appartamento"],
+    [9.57, 12.60, "e tra una settimana lo consegniamo finito."]
+  ],
+  "video-2": [
+    [0.60, 3.12, "Oggi siamo in via Nazionale, nel centro storico di Roma."],
+    [3.12, 5.73, "Siamo qui per sostituire il vaso d'espansione"],
+    [5.73, 6.90, "di questa caldaia Ariston."],
+    [6.90, 8.91, "Il cliente ci ha chiamato perché"],
+    [8.91, 11.00, "dopo qualche minuto di riscaldamento acceso"],
+    [11.00, 13.80, "la pressione in caldaia saliva rapidamente."],
+    [13.80, 16.65, "Il vaso d'espansione è un pezzo fondamentale:"],
+    [16.65, 20.16, "serve ad assorbire l'aumento di volume"],
+    [20.16, 22.05, "e di pressione dell'acqua"],
+    [22.05, 25.10, "quando chiediamo alla caldaia di scaldare."],
+    [25.44, 27.84, "Abbiamo già smontato il vecchio vaso d'espansione."],
+    [27.84, 30.42, "Adesso installiamo quello nuovo, originale"],
+    [30.42, 31.92, "per questa caldaia Ariston."],
+    [31.92, 34.35, "Poi carichiamo l'impianto e facciamo"],
+    [34.35, 38.00, "tutte le prove perché funzioni correttamente."]
+  ]
+}

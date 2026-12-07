@@ -1,6 +1,7 @@
 // Mette la fascia PNG (1080×1920, trasparente) sopra un video verticale, tiene l'audio originale
 // ed esporta un MP4 1080×1920 H.264.
-// uso: swift sovrapponi.swift video.mp4 fascia.png uscita.mp4
+// uso: swift sovrapponi.swift video.mp4 fascia.png uscita.mp4 [sottotitoli.json chiave cartella_png]
+// Con i sottotitoli: per ogni frase [inizio, fine, testo] della chiave usa cartella_png/sub-<chiave>-NN.png.
 import AVFoundation
 import AppKit
 import QuartzCore
@@ -37,6 +38,23 @@ let padre = CALayer(), strato = CALayer(), sopra = CALayer()
 for l in [padre, strato, sopra] { l.frame = CGRect(x: 0, y: 0, width: W, height: H) }
 sopra.contents = fascia; sopra.contentsGravity = .resize
 padre.addSublayer(strato); padre.addSublayer(sopra)
+if a.count >= 7 {
+  let js = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: a[4]))) as! [String: [[Any]]]
+  let frasi = js[a[5]]!
+  for (i, f) in frasi.enumerated() {
+    let ini = (f[0] as! NSNumber).doubleValue
+    var fin = (f[1] as! NSNumber).doubleValue + 0.3
+    if i + 1 < frasi.count { fin = min(fin, (frasi[i + 1][0] as! NSNumber).doubleValue) }
+    let png = String(format: "%@/sub-%@-%02d.png", a[6], a[5], i)
+    let l = CALayer(); l.frame = padre.bounds; l.contentsGravity = .resize
+    l.contents = NSImage(contentsOfFile: png)!.cgImage(forProposedRect: nil, context: nil, hints: nil)!
+    l.opacity = 0
+    let an = CABasicAnimation(keyPath: "opacity"); an.fromValue = 1; an.toValue = 1
+    an.beginTime = ini <= 0 ? AVCoreAnimationBeginTimeAtZero : ini; an.duration = fin - max(ini, 0)
+    an.isRemovedOnCompletion = true; an.fillMode = .removed
+    l.add(an, forKey: "mostra"); padre.addSublayer(l)
+  }
+}
 vc.animationTool = AVVideoCompositionCoreAnimationTool(postProcessingAsVideoLayer: strato, in: padre)
 
 let ex = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetHighestQuality)!

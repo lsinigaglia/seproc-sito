@@ -18,3 +18,4 @@ __pycache__/
 .env.*
 instagram/pubblicita-video/_fotogrammi/
 instagram/pubblicita-video/_strumenti/Trascrivi.app/
+instagram/pubblicita-video/_sottotitoli/*.log

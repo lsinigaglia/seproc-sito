@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Sottotitoli SEPROC</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#556;padding:12px}canvas{width:270px;height:480px;margin:4px;background:#7a8a99}</style>
+</head>
+<body>
+<script>
+// Un PNG trasparente 1080×1920 per ogni frase di _sottotitoli/sottotitoli.json.
+// Testo bianco con contorno scuro, senza riquadro; massimo 2 righe, fondo del blocco a y 1420
+// (sopra la didascalia e i pulsanti dei Reel).
+const LARGH = 940, FONDO = 1420, PX = 56, INTERL = 68;
+function righe(x, t) { const out = []; let r = ''; for (const p of t.split(' ')) { const n = r ? r + ' ' + p : p; if (x.measureText(n).width > LARGH && r) { out.push(r); r = p; } else r = n; } out.push(r); return out; }
+(async () => {
+  await document.fonts.load(`800 ${PX}px Archivo`);
+  const dati = await (await fetch('sottotitoli.json?' + Date.now())).json();
+  for (const [video, frasi] of Object.entries(dati)) {
+    for (let i = 0; i < frasi.length; i++) {
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; document.body.appendChild(c);
+      const x = c.getContext('2d');
+      x.font = `800 ${PX}px Archivo`; try { x.fontStretch = 'normal'; } catch (e) {}
+      x.textAlign = 'center'; x.lineJoin = 'round'; x.miterLimit = 2;
+      const rr = righe(x, frasi[i][2]);
+      if (rr.length > 2) console.warn('troppe righe', video, i, rr);
+      rr.forEach((r, k) => {
+        const y = FONDO - (rr.length - 1 - k) * INTERL;
+        x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 16; x.shadowOffsetY = 4;
+        x.strokeStyle = '#141814'; x.lineWidth = 13; x.strokeText(r, 540, y); x.restore();
+        x.fillStyle = '#fff'; x.fillText(r, 540, y);
+      });
+      await fetch('/', { method: 'POST', body: JSON.stringify({ nome: `sub-${video}-${String(i).padStart(2, '0')}`, png: c.toDataURL('image/png') }) });
+    }
+  }
+  document.title = 'Fatto';
+})();
+</script>
+</body>
+</html>

@@ -23,7 +23,9 @@ SFSpeechRecognizer.requestAuthorization { stato in
     guard let r = SFSpeechRecognizer(locale: Locale(identifier: "it-IT")), r.isAvailable else { fine("riconoscitore italiano non disponibile") }
     let req = SFSpeechURLRecognitionRequest(url: audio)
     req.shouldReportPartialResults = false
-    if r.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
+    let suMac = r.supportsOnDeviceRecognition && CommandLine.arguments.count < 4
+    if suMac { req.requiresOnDeviceRecognition = true }
+    let dim = (try? FileManager.default.attributesOfItem(atPath: audio.path)[.size] as? Int) ?? -1
     if #available(macOS 13, *) { req.addsPunctuation = true }
     var finito = false
     r.recognitionTask(with: req) { res, err in
@@ -31,8 +33,8 @@ SFSpeechRecognizer.requestAuthorization { stato in
         finito = true
         let parole = res.bestTranscription.segments.map { ["t": $0.timestamp, "d": $0.duration, "p": $0.substring] as [String: Any] }
         let dati = try! JSONSerialization.data(withJSONObject: ["testo": res.bestTranscription.formattedString, "parole": parole], options: [.prettyPrinted])
-        try! dati.write(to: uscita); fine("ok \(parole.count) parole")
-      } else if let err = err, !finito { fine("errore: \(err.localizedDescription)") }
+        try! dati.write(to: uscita); fine("ok \(parole.count) parole, sul Mac: \(suMac), audio \(dim) byte")
+      } else if let err = err, !finito { fine("errore: \(err.localizedDescription) (sul Mac: \(suMac), audio \(dim) byte)") }
     }
   }
 }
