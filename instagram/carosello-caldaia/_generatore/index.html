@@ -10,7 +10,7 @@
 <div id="stato">Preparo…</div>
 <div id="tele"></div>
 <script>
-// Carosello "6 segnali che la caldaia ha un problema" – 8 slide 1080×1080 (1:1: va su post FB/IG e inserzioni carosello)
+// Carosello "5 segnali che la caldaia ha un problema" – 7 slide 1080×1080 (1:1: va su post FB/IG e inserzioni carosello)
 // ?fb=1 → versione Facebook 4:5 (1080×1350): disegni più in basso, testi più grandi, file con prefisso fb-
 const FB = new URLSearchParams(location.search).has('fb');
 const W = 1080, H = FB ? 1350 : 1080, X0 = 65, LARGH = W - 2 * X0, ONDA = FB ? 640 : 520;
@@ -73,24 +73,33 @@ function onde(x, cx, cy, lato_, n = 3) {
   x.strokeStyle = C.rosso; x.lineWidth = 7; x.lineCap = 'round';
   for (let i = 1; i <= n; i++) { const r = 30 + i * 30; x.beginPath(); if (lato_ < 0) x.arc(cx, cy, r, Math.PI * .78, Math.PI * 1.22); else x.arc(cx, cy, r, -Math.PI * .22, Math.PI * .22); x.stroke(); }
 }
-function rubinetto(x, cx, top) {
-  x.fillStyle = '#B9BFB3'; x.beginPath(); x.roundRect(cx - 230, top + 300, 460, 40, 10); x.fill(); // lavandino
-  x.fillStyle = '#CDD2C8'; x.beginPath(); x.roundRect(cx - 200, top + 330, 400, 50, [0, 0, 30, 30]); x.fill();
-  x.fillStyle = C.ottone; x.fillRect(cx + 80, top + 120, 44, 190); // colonna
-  x.strokeStyle = C.ottone; x.lineWidth = 40; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + 102, top + 130); x.quadraticCurveTo(cx + 102, top + 60, cx + 20, top + 60); x.lineTo(cx - 20, top + 60); x.stroke();
-  x.fillStyle = C.ottone; x.beginPath(); x.roundRect(cx + 60, top + 10, 90, 22, 11); x.fill(); x.fillRect(cx + 96, top + 20, 14, 40);
-  // gocce alternate calde e fredde
-  const cols = [C.caldo, C.freddo, C.caldo, C.freddo, C.caldo];
-  cols.forEach((c, i) => { const yy = top + 105 + i * 40; x.fillStyle = c; x.beginPath(); x.moveTo(cx - 25, yy - 18); x.bezierCurveTo(cx - 10, yy, cx - 8, yy + 14, cx - 25, yy + 16); x.bezierCurveTo(cx - 42, yy + 14, cx - 40, yy, cx - 25, yy - 18); x.fill(); });
-  x.fillStyle = C.caldo; arch(x, 800, 34); x.textAlign = 'left'; x.fillText('caldo', cx - 230, top + 150);
-  x.fillStyle = C.freddo; x.fillText('freddo', cx - 250, top + 230);
-}
-function fiamma(x, cx, base, h, colIn, colOut) {
-  const g = x.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, colOut); g.addColorStop(1, colIn);
-  x.fillStyle = g; x.beginPath(); x.moveTo(cx, base - h);
-  x.bezierCurveTo(cx + h * .22, base - h * .6, cx + h * .38, base - h * .35, cx + h * .26, base - h * .05);
-  x.quadraticCurveTo(cx, base + h * .08, cx - h * .26, base - h * .05);
-  x.bezierCurveTo(cx - h * .38, base - h * .35, cx - h * .22, base - h * .6, cx, base - h); x.fill();
+// miscelatore monocomando su lavabo: leva in alto, bocca di erogazione, getto che alterna caldo e freddo
+function miscelatore(x, cx, top) {
+  const cr = '#B7BDB2', crScuro = '#8E968A', crLuce = '#E4E8E0';
+  // lavabo
+  x.fillStyle = '#CDD2C8'; x.beginPath(); x.roundRect(cx - 250, top + 330, 500, 50, [0, 0, 34, 34]); x.fill();
+  x.fillStyle = '#B9BFB3'; x.beginPath(); x.roundRect(cx - 270, top + 305, 540, 34, 12); x.fill();
+  // corpo cilindrico
+  const bx = cx + 60, bw = 92;
+  const g = x.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, crScuro); g.addColorStop(.35, crLuce); g.addColorStop(1, cr);
+  x.fillStyle = g; x.beginPath(); x.roundRect(bx, top + 110, bw, 200, [14, 14, 4, 4]); x.fill();
+  x.fillStyle = crScuro; x.beginPath(); x.roundRect(bx - 10, top + 296, bw + 20, 16, 6); x.fill();
+  // bocca di erogazione verso sinistra
+  x.fillStyle = g; x.beginPath(); x.roundRect(cx - 60, top + 150, 140, 38, [19, 0, 0, 19]); x.fill();
+  x.fillStyle = crScuro; x.beginPath(); x.roundRect(cx - 58, top + 182, 34, 12, 4); x.fill();
+  // leva inclinata in alto, con i punti rosso/blu
+  x.save(); x.translate(bx + bw / 2, top + 108); x.rotate(-0.38);
+  x.fillStyle = cr; x.beginPath(); x.roundRect(-28, -26, 56, 30, 10); x.fill();
+  x.fillStyle = g; x.beginPath(); x.roundRect(-16, -38, 190, 24, 12); x.fill();
+  x.restore();
+  x.fillStyle = C.caldo; x.beginPath(); x.arc(bx + 20, top + 132, 7, 0, 7); x.fill();
+  x.fillStyle = C.freddo; x.beginPath(); x.arc(bx + bw - 20, top + 132, 7, 0, 7); x.fill();
+  // getto: gocce alternate calde e fredde
+  [C.caldo, C.freddo, C.caldo, C.freddo].forEach((c, i) => { const yy = top + 222 + i * 22, ax = cx - 41; x.fillStyle = c; x.beginPath(); x.moveTo(ax, yy - 12); x.bezierCurveTo(ax + 10, yy, ax + 11, yy + 9, ax, yy + 11); x.bezierCurveTo(ax - 11, yy + 9, ax - 10, yy, ax, yy - 12); x.fill(); });
+  // etichette
+  x.textAlign = 'left'; arch(x, 800, 34);
+  x.fillStyle = C.caldo; x.fillText('caldo…', cx - 290, top + 210);
+  x.fillStyle = C.freddo; x.fillText('…freddo', cx - 330, top + 275);
 }
 
 // ---------- impaginazione ----------
@@ -130,15 +139,8 @@ const SEGNALI = [
     disegno: x => termosifone(x, 540, 170) },
   { titolo: 'Rumori, colpi e fischi', fare: "Controlla la pressione e sfiata i termosifoni: spesso è solo aria nell'impianto.", chiama: 'CHIAMACI SE', perche: 'i rumori restano: può essere calcare nello scambiatore o la pompa che fatica.',
     disegno: x => { caldaia(x, 540, 120); onde(x, 395, 270, -1); onde(x, 685, 270, 1); x.fillStyle = C.rosso; arch(x, 800, 34); x.textAlign = 'center'; x.fillText('TOC!', 225, 200); x.fillText('FIII…', 860, 200); } },
-  { titolo: 'Acqua calda che va e viene', fare: "Controlla la temperatura impostata per l'acqua calda e prova da un altro rubinetto.", chiama: 'CHIAMACI SE', perche: 'succede ovunque: spesso è lo scambiatore pieno di calcare o un sensore.',
-    disegno: x => rubinetto(x, 560, 110) },
-  { titolo: 'Fiamma gialla o fuliggine', fare: 'Spegni la caldaia, arieggia la stanza e non usarla finché non è stata controllata.', chiama: 'CHIAMACI', perche: 'subito: la combustione non è corretta e può produrre monossido di carbonio.',
-    disegno: x => {
-      x.fillStyle = '#3A3A36'; x.beginPath(); x.roundRect(340, 380, 400, 34, 10); x.fill();
-      for (const dx of [-120, -40, 40, 120]) { fiamma(x, 540 + dx, 384, 190 + (dx === -40 || dx === 40 ? 40 : 0), '#F2A33A', '#F7D85A'); }
-      x.save(); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(45,45,40,.42)'; for (const [a, b, r] of [[470, 150, 40], [530, 120, 34], [600, 150, 44], [660, 120, 30], [420, 125, 26], [560, 90, 28]]) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } x.restore();
-      fiamma(x, 860, 410, 120, '#2F6FD0', '#8EC1F0'); x.fillStyle = C.salvia; lato(x, 700, 22); x.textAlign = 'center'; x.fillText('così va bene', 860, 450);
-    } },
+  { titolo: 'Acqua calda che va e viene', fare: "Controlla la temperatura impostata per l'acqua calda e prova anche da un altro miscelatore.", chiama: 'CHIAMACI SE', perche: 'succede ovunque: spesso è lo scambiatore pieno di calcare o un sensore.',
+    disegno: x => miscelatore(x, 540, 110) },
 ];
 
 function cv() { const c = document.createElement('canvas'); c.width = W; c.height = H; document.getElementById('tele').appendChild(c); return [c, c.getContext('2d')]; }
@@ -153,12 +155,13 @@ async function via() {
     x.strokeStyle = C.ottone; x.lineWidth = 4; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(470, 375); x.quadraticCurveTo(560, 420, 620, 340); x.stroke(); x.setLineDash([]); x.restore();
     x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIA · GUIDA RAPIDA', X0, 635 + DT);
     titolo(x, 'La caldaia ti avvisa.', 712 + DT, FB ? 66 : 60); titolo(x, 'Sai leggere i segnali?', (FB ? 792 : 784) + DT, FB ? 66 : 60, C.rosso);
-    lato(x, 400, FB ? 34 : 31); x.fillStyle = C.salvia; x.fillText('6 segnali: cosa fare da solo e quando chiamarci  →', X0, (FB ? 880 : 860) + DT);
+    lato(x, 400, FB ? 34 : 31); x.fillStyle = C.salvia; x.fillText('5 segnali: cosa fare da solo e quando chiamarci  →', X0, (FB ? 880 : 860) + DT);
     piede(x); await invia('01-copertina', c); }
   // 2–7 – i segnali
-  for (let i = 0; i < 6; i++) { const s = SEGNALI[i], [c, x] = cv(); base(x, `${i + 1}/6`);
+  const N = SEGNALI.length;
+  for (let i = 0; i < N; i++) { const s = SEGNALI[i], [c, x] = cv(); base(x, `${i + 1}/${N}`);
     x.save(); x.translate(0, DD); s.disegno(x); x.restore();
-    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 22); x.fillText(`SEGNALE ${i + 1} DI 6`, X0, 592 + DT);
+    x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 22); x.fillText(`SEGNALE ${i + 1} DI ${N}`, X0, 592 + DT);
     titolo(x, s.titolo, (FB ? 658 : 652) + DT, FB ? 60 : 54);
     let y = blocco(x, 'COSA FARE', C.salvia, s.fare, (FB ? 722 : 706) + DT);
     y = blocco(x, s.chiama, C.rosso, s.perche, y + (FB ? 60 : 52));
@@ -174,7 +177,7 @@ async function via() {
     x.textAlign = 'left'; x.fillStyle = C.ottone; arch(x, 700, 24); x.fillText('CALDAIE A ROMA', X0, 610 + DT);
     titolo(x, 'Hai visto uno di questi?', 685 + DT, FB ? 64 : 58); titolo(x, 'Chiamaci.', (FB ? 762 : 755) + DT, FB ? 64 : 58, C.rosso);
     lato(x, 400, FB ? 35 : 31); x.fillStyle = C.bosco; righe(x, 'Veniamo a vedere e ti diciamo il costo prima di iniziare. Puoi anche mandarci una foto su WhatsApp.', LARGH).forEach((t, i) => x.fillText(t, X0, (FB ? 835 : 820) + DT + i * (FB ? 46 : 41)));
-    piede(x); await invia('08-chiamaci', c); }
+    piede(x); await invia(`0${N + 2}-chiamaci`, c); }
   document.getElementById('stato').textContent = 'Fatto'; window.__fatto = true;
 }
 via();
