@@ -4,6 +4,7 @@
 |---|---|---|
 | pubblicita-1.mp4 | 26 s | Caldaia nuova appena installata, spiegata; poi giro della stanza |
 | pubblicita-2.mp4 | 38 s | Sostituzione del vaso d'espansione della caldaia |
+| pubblicita-3.mp4 | 39 s | Cambio caldaia: lavaggio dell'impianto termico prima di montare la nuova a condensazione, poi il protettivo |
 
 - Formato **1080×1920 (9:16)**, H.264, audio originale. Vanno su Reel e Storie di Instagram e Facebook.
 - La scritta (logo, servizi, numero), senza cornice, sta tra y 250 e 470: sotto l'interfaccia dei Reel e dentro il ritaglio 4:5 che Meta fa nel feed.
@@ -24,3 +25,9 @@ Titolo: *Caldaia nuova a Roma? Chiamaci*
 > 📞 333 759 9212 – Roma
 
 Titolo: *Pressione che sale? Chiamaci*
+
+**Video 3 – lavaggio impianto (cambio caldaia)**
+> Cambi la caldaia? Prima di montare quella nuova laviamo tutto l'impianto: termosifoni e tubazioni. Poi lasciamo dentro un protettivo, così la caldaia nuova dura di più.
+> 📞 333 759 9212 – Roma
+
+Titolo: *Caldaia nuova? Prima l'impianto pulito*
