@@ -25,18 +25,19 @@
     [34.35, 38.0, "tutte le prove perché funzioni correttamente."]
   ],
   "video-3": [
-    [1.0, 2.3, "Oggi cambiamo"],
-    [2.3, 5.1, "una *caldaia murale*."],
-    [5.2, 7.85, "Abbiamo smontato la vecchia caldaia"],
-    [7.9, 10.85, "Prima di montare la nuova|*a condensazione*…"],
-    [10.85, 13.8, "…*laviamo l'impianto* termico"],
-    [13.9, 15.75, "collegandoci a mandata e ritorno"],
-    [15.8, 18.85, "Puliamo tutto l'impianto|e i *termosifoni*"],
-    [18.9, 20.7, "e tutte le *tubazioni* di casa."],
-    [20.8, 23.9, "Adesso mettiamo il prodotto"],
-    [23.9, 26.6, "dentro la pompa"],
+    [1.0, 3.1, "Oggi stiamo procedendo|con il cambio"],
+    [3.1, 5.15, "di una *caldaia murale*."],
+    [5.2, 7.85, "Abbiamo smontato|la vecchia caldaia"],
+    [7.9, 10.85, "e prima di installare la nuova|caldaia *a condensazione*"],
+    [10.85, 13.9, "stiamo facendo il *lavaggio*|dell'impianto termico,"],
+    [13.9, 15.8, "collegandoci alla mandata|e al ritorno,"],
+    [15.8, 17.15, "quindi pulendo|tutto l'impianto"],
+    [17.15, 18.9, "e tutti i *termosifoni*"],
+    [18.9, 20.75, "e tutte le *tubazioni*|presenti in casa."],
+    [20.8, 23.9, "Adesso andiamo|ad applicare il prodotto"],
+    [23.9, 26.7, "all'interno della pompa"],
     [26.7, 29.9, "per completare il lavaggio"],
-    [29.95, 34.7, "e lo lasciamo nell'impianto"],
-    [34.75, 38.6, "per *proteggerlo nel tempo*."]
+    [29.95, 34.7, "e lasciare il prodotto|nell'impianto"],
+    [34.75, 38.6, "per *preservarlo nel tempo*."]
   ]
 }
