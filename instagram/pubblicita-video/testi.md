@@ -27,7 +27,7 @@ Titolo: *Caldaia nuova a Roma? Chiamaci*
 Titolo: *Pressione che sale? Chiamaci*
 
 **Video 3 – lavaggio impianto (cambio caldaia)**
-> Cambi la caldaia? Prima di montare quella nuova laviamo tutto l'impianto: termosifoni e tubazioni. Poi lasciamo dentro un protettivo, così la caldaia nuova dura di più.
+> Cambi la caldaia? Prima di montare quella nuova laviamo tutto l'impianto: termosifoni e tubature. Poi lasciamo dentro un protettivo, così la caldaia nuova dura di più.
 > 📞 333 759 9212 – Roma
 
 Titolo: *Caldaia nuova? Prima l'impianto pulito*
