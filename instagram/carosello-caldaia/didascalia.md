@@ -1,5 +1,7 @@
 # Carosello "La caldaia ti avvisa" – 5 segnali
 
+**Pubblicato l'8/12/2026** (organico, senza sponsorizzazione): Instagram @seproc_manutenzioni alle 14:31, carosello 1:1 (ID 18347985874276677); pagina Facebook alle 14:32, 7 foto 4:5 (ID 122093808639584887). Per le inserzioni si possono usare questi post con "Usa post esistente".
+
 **7 slide, 1080×1080 (1:1).** Vanno bene per post Facebook, post Instagram e inserzioni carosello su entrambi (Meta accetta da 2 a 10 schede, qui sono 7).
 
 | # | File | Contenuto |
