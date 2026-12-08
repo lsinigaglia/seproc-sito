@@ -8,32 +8,38 @@
 </head>
 <body>
 <script>
-// Un PNG trasparente 1080×1920 per ogni frase di _sottotitoli/sottotitoli.json.
-// Testo bianco con contorno scuro, senza riquadro; massimo 2 righe, fondo del blocco a y 1420
-// (sopra la didascalia e i pulsanti dei Reel).
-const LARGH = 940, FONDO = 1420, PX = 56, INTERL = 68;
-function righe(x, t) { const out = []; let r = ''; for (const p of t.split(' ')) { const n = r ? r + ' ' + p : p; if (x.measureText(n).width > LARGH && r) { out.push(r); r = p; } else r = n; } out.push(r); return out; }
+// Un PNG trasparente 1080×1920 per ogni frase di _sottotitoli/sottotitoli.json (?video=video-3 per farne uno solo).
+// Stile "chiaro" (8/12/2026): frasi corte, testo bianco grande su riquadro scuro arrotondato, parole tra *asterischi* in giallo, | per andare a capo.
+// Il riquadro finisce a y 1230: sopra la didascalia e i pulsanti dei Reel (ultimo 35% dello schermo).
+const LARGH = 900, FONDO = 1230, PX = 64, INTERL = 80, PAD_X = 34, PAD_Y = 22, GIALLO = '#F7C948', SCURO = 'rgba(28,34,27,.86)';
+const solo = new URLSearchParams(location.search).get('video');
+function pezzi(t) { return t.split(/(\*[^*]+\*)/).filter(Boolean).flatMap(s => { const g = s.startsWith('*'); return s.replace(/\*/g, '').split(/(?<= )/).map(p => ({ p, g })); }); }
+function righe(x, t) { return t.split('|').flatMap(parte => righe1(x, parte.trim())); }  // '|' = a capo forzato
+function righe1(x, t) { const out = []; let r = [], w = 0; for (const s of pezzi(t)) { const sw = x.measureText(s.p).width; if (w + sw > LARGH && r.length) { out.push(r); r = []; w = 0; } r.push(s); w += sw; } out.push(r); return out; }
 (async () => {
   await document.fonts.load(`800 ${PX}px Archivo`);
   const dati = await (await fetch('sottotitoli.json?' + Date.now())).json();
   for (const [video, frasi] of Object.entries(dati)) {
+    if (solo && video !== solo) continue;
     for (let i = 0; i < frasi.length; i++) {
       const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; document.body.appendChild(c);
       const x = c.getContext('2d');
       x.font = `800 ${PX}px Archivo`; try { x.fontStretch = 'normal'; } catch (e) {}
-      x.textAlign = 'center'; x.lineJoin = 'round'; x.miterLimit = 2;
+      x.textBaseline = 'alphabetic';
       const rr = righe(x, frasi[i][2]);
-      if (rr.length > 2) console.warn('troppe righe', video, i, rr);
+      if (rr.length > 2) console.warn('troppe righe', video, i);
+      const larg = rr.map(r => r.reduce((a, s) => a + x.measureText(s.p).width, 0) - (r.at(-1).p.endsWith(' ') ? x.measureText(' ').width : 0));
+      const bw = Math.max(...larg) + 2 * PAD_X, bh = rr.length * INTERL + 2 * PAD_Y - (INTERL - PX * 0.95);
+      const top = FONDO - bh;
+      x.fillStyle = SCURO; x.beginPath(); x.roundRect(540 - bw / 2, top, bw, bh, 22); x.fill();
       rr.forEach((r, k) => {
-        const y = FONDO - (rr.length - 1 - k) * INTERL;
-        x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 16; x.shadowOffsetY = 4;
-        x.strokeStyle = '#141814'; x.lineWidth = 13; x.strokeText(r, 540, y); x.restore();
-        x.fillStyle = '#fff'; x.fillText(r, 540, y);
+        let xx = 540 - larg[k] / 2; const y = top + PAD_Y + PX * 0.78 + k * INTERL;
+        for (const s of r) { x.fillStyle = s.g ? GIALLO : '#fff'; x.textAlign = 'left'; x.fillText(s.p, xx, y); xx += x.measureText(s.p).width; }
       });
       await fetch('/', { method: 'POST', body: JSON.stringify({ nome: `sub-${video}-${String(i).padStart(2, '0')}`, png: c.toDataURL('image/png') }) });
     }
   }
-  document.title = 'Fatto';
+  document.title = 'Fatto'; window.__fatto = true;
 })();
 </script>
 </body>

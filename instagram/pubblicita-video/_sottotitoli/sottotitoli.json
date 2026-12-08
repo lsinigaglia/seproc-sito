@@ -1,27 +1,42 @@
 {
   "video-1": [
-    [0.00, 1.65, "Siamo a Marconi: abbiamo appena installato"],
+    [0.0, 1.65, "Siamo a Marconi: abbiamo appena installato"],
     [1.65, 3.87, "uno scaldabagno a gas Hermann da esterno"],
     [3.87, 5.55, "e abbiamo installato anche i rubinetti e il comando."],
     [5.55, 7.77, "Ora facciamo il collaudo, per provare che tutto funzioni."],
     [7.77, 9.57, "Abbiamo ristrutturato questo appartamento"],
-    [9.57, 12.60, "e tra una settimana lo consegniamo finito."]
+    [9.57, 12.6, "e tra una settimana lo consegniamo finito."]
   ],
   "video-2": [
-    [0.60, 3.12, "Oggi siamo in via Nazionale, nel centro storico di Roma."],
+    [0.6, 3.12, "Oggi siamo in via Nazionale, nel centro storico di Roma."],
     [3.12, 5.73, "Siamo qui per sostituire il vaso d'espansione"],
-    [5.73, 6.90, "di questa caldaia Ariston."],
-    [6.90, 8.91, "Il cliente ci ha chiamato perché"],
-    [8.91, 11.00, "dopo qualche minuto di riscaldamento acceso"],
-    [11.00, 13.80, "la pressione in caldaia saliva rapidamente."],
-    [13.80, 16.65, "Il vaso d'espansione è un pezzo fondamentale:"],
+    [5.73, 6.9, "di questa caldaia Ariston."],
+    [6.9, 8.91, "Il cliente ci ha chiamato perché"],
+    [8.91, 11.0, "dopo qualche minuto di riscaldamento acceso"],
+    [11.0, 13.8, "la pressione in caldaia saliva rapidamente."],
+    [13.8, 16.65, "Il vaso d'espansione è un pezzo fondamentale:"],
     [16.65, 20.16, "serve ad assorbire l'aumento di volume"],
     [20.16, 22.05, "e di pressione dell'acqua"],
-    [22.05, 25.10, "quando chiediamo alla caldaia di scaldare."],
+    [22.05, 25.1, "quando chiediamo alla caldaia di scaldare."],
     [25.44, 27.84, "Abbiamo già smontato il vecchio vaso d'espansione."],
     [27.84, 30.42, "Adesso installiamo quello nuovo, originale"],
     [30.42, 31.92, "per questa caldaia Ariston."],
     [31.92, 34.35, "Poi carichiamo l'impianto e facciamo"],
-    [34.35, 38.00, "tutte le prove perché funzioni correttamente."]
+    [34.35, 38.0, "tutte le prove perché funzioni correttamente."]
+  ],
+  "video-3": [
+    [1.0, 2.3, "Oggi cambiamo"],
+    [2.3, 5.1, "una *caldaia murale*."],
+    [5.2, 7.85, "Abbiamo smontato la vecchia caldaia"],
+    [7.9, 10.85, "Prima di montare la nuova|*a condensazione*…"],
+    [10.85, 13.8, "…*laviamo l'impianto* termico"],
+    [13.9, 15.75, "collegandoci a mandata e ritorno"],
+    [15.8, 18.85, "Puliamo tutto l'impianto|e i *termosifoni*"],
+    [18.9, 20.7, "e tutte le *tubazioni* di casa."],
+    [20.8, 23.9, "Adesso mettiamo il prodotto"],
+    [23.9, 26.6, "dentro la pompa"],
+    [26.7, 29.9, "per completare il lavaggio"],
+    [29.95, 34.7, "e lo lasciamo nell'impianto"],
+    [34.75, 38.6, "per *proteggerlo nel tempo*."]
   ]
 }
