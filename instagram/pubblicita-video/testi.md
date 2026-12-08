@@ -2,7 +2,7 @@
 
 | File | Durata | Contenuto |
 |---|---|---|
-| pubblicita-1.mp4 | 26 s | Caldaia nuova appena installata, spiegata; poi giro della stanza |
+| pubblicita-1.mp4 | 26 s | Scaldabagno a gas Hermann da esterno appena installato a Marconi, spiegato; poi giro della stanza |
 | pubblicita-2.mp4 | 38 s | Sostituzione del vaso d'espansione della caldaia |
 | pubblicita-3.mp4 | 39 s | Cambio caldaia: lavaggio dell'impianto termico prima di montare la nuova a condensazione, poi il protettivo |
 
@@ -14,11 +14,11 @@
 
 ## Testi per le inserzioni (pulsante "Chiama ora")
 
-**Video 1 – caldaia nuova**
-> Caldaia nuova, montata e provata insieme a te. A Roma ti diciamo il costo prima di iniziare e lasciamo tutto pulito.
+**Video 1 – scaldabagno**
+> Scaldabagno a gas Hermann da esterno, installato a Marconi con i suoi rubinetti. Prima di consegnare facciamo il collaudo e proviamo che tutto funzioni. A Roma ti diciamo il costo prima di iniziare.
 > 📞 333 759 9212 (anche WhatsApp)
 
-Titolo: *Caldaia nuova a Roma? Chiamaci*
+Titolo: *Scaldabagno nuovo a Roma? Chiamaci*
 
 **Video 2 – vaso d'espansione**
 > La pressione della caldaia sale troppo quando accendi il riscaldamento? Spesso è il vaso d'espansione. Leonardo lo controlla e, se serve, lo sostituisce.
