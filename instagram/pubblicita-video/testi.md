@@ -8,7 +8,7 @@
 
 - Formato **1080×1920 (9:16)**, H.264, audio originale. Vanno su Reel e Storie di Instagram e Facebook.
 - La scritta (logo, servizi, numero), senza cornice, sta tra y 250 e 470: sotto l'interfaccia dei Reel e dentro il ritaglio 4:5 che Meta fa nel feed.
-- **Sottotitoli (8/12/2026):** ogni video esiste in due versioni, senza e con sottotitoli (`pubblicita-N-sottotitoli.mp4`). Stile chiaro: riquadro scuro, parole chiave in giallo, frasi corte e **parola per parola** come le dice Leonardo. Testi e tempi in `_sottotitoli/sottotitoli.json` (`*parola*` = giallo, `|` = a capo), immagini da `_strumenti/sottotitoli.html`, anteprime in `_sottotitoli/anteprima-video-N.jpg`.
+- **Sottotitoli (8/12/2026):** i video 2 e 3 esistono in due versioni, senza e con sottotitoli (`pubblicita-N-sottotitoli.mp4`); il video 1 (scaldabagno) si usa **solo senza sottotitoli**, per scelta. Stile chiaro: riquadro scuro, parole chiave in giallo, frasi corte e **parola per parola** come le dice Leonardo. Testi e tempi in `_sottotitoli/sottotitoli.json` (`*parola*` = giallo, `|` = a capo), immagini da `_strumenti/sottotitoli.html`, anteprime in `_sottotitoli/anteprima-video-N.jpg`.
 - Gli MP4 non sono su GitHub (troppo grandi): restano in questa cartella. Gli originali sono in `originali/`.
 - Per rifarli: `swift _strumenti/sovrapponi.swift originali/video-1.mp4 fascia-1080x1920.png pubblicita-1.mp4` (così, **senza sottotitoli**: aggiungere `_sottotitoli/sottotitoli.json video-1 _sottotitoli/png` solo se si rivogliono). La fascia si rigenera da `_strumenti/index.html` (`python3 _strumenti/server.py 4382`).
 
